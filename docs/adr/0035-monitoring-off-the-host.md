@@ -1,9 +1,9 @@
 # ADR 0035: Monitoring off the host: Prometheus, Loki and blackbox to k3s, no Docker on the host
 
-- Status: Proposed
+- Status: Accepted (2026-11-29)
 - Date: 2026-11-21
 - Deployment status: not built
-- Would amend: [ADR 0019](0019-homeserver-monitoring-alerting.md) (where the stack runs; the alerting design stays)
+- Amends: [ADR 0019](0019-homeserver-monitoring-alerting.md) (where the stack runs; the alerting design stays)
 - Tracker: home-infra-tracker#75
 
 ## Context
@@ -46,14 +46,15 @@ Options considered:
 
 ## Decision
 
-Proposed: move what doesn't observe the host into k3s, run what does
+Move what doesn't observe the host into k3s, run what does
 observe the host without Docker, then remove Docker from the host.
 
 - **Into k3s `monitoring`** (plain manifests in `k3s-apps`, like Grafana
   and Alertmanager): Prometheus, Loki, blackbox-exporter. Data on
   node-local PVs on `k3s-node-1`'s SSD, not NFS (time-series and index
-  writes); the same retention as today (30 d, Prometheus 2 GB, to be
-  raised once it lives on its own volume). Grafana's datasources and
+  writes). Prometheus keeps 30 d on its own 8 GiB PV with a 4 GiB size
+  cap (today's 2 GiB cap already cuts it to 26 d, measured 2026-11-29);
+  Loki keeps 30 d. Grafana's datasources and
   Alertmanager's source switch to in-cluster addresses.
 - **On the host, without containers**: node-exporter (Debian package,
   keeps the textfile directory for backup freshness) and Alloy (Grafana's
@@ -76,14 +77,16 @@ observe the host without Docker, then remove Docker from the host.
    the POST halt (home-infra-tracker#41) is open.
 3. With AIO's removal (ADR 0033 step 5): cAdvisor and Docker go.
 
-## Open points for review
+## Review outcome (2026-11-29)
 
-- **Memory on `k3s-node-1`**: 66 % used after Euro-Office (ADR 0034);
-  about 0.5 GiB more brings it near 71 %. Grow the VM, or acceptable?
-- **When k3s itself is down**: nothing alerts but the AWS apex check
-  (unchanged from today, since Alertmanager is already in k3s). Accept,
-  or add a host-side "k3s API unreachable" check through the ntfy relay?
-- **Prometheus retention**: keep 2 GB, or raise it with its own PV?
+- **Memory on `k3s-node-1`**: 70 % of 9.7 GiB on 2026-11-29, about 75 %
+  with the stack. Grow it to 12 GiB before the build; the host has about
+  8.6 GiB free, plus about 0.7 GiB once the host containers stop.
+- **When k3s itself is down**: accepted as is. Only the AWS apex check
+  alerts, which is unchanged since Alertmanager already runs in k3s. No
+  host-side check.
+- **Prometheus retention**: 30 d that actually hold: own 8 GiB PV, 4 GiB
+  size cap.
 
 ## Consequences
 
