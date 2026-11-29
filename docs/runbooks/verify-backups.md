@@ -9,7 +9,9 @@ Status: the drill passed on 2026-11-21 for all eight checks, including
 `nextcloud-db` and `nextcloud-restic` on their first run (restic's first
 full snapshot of the live data directory, before the cutover). The restore
 procedures below have **not** been exercised end to end; each one restores
-into production, so read it fully before starting.
+into production, so read it fully before starting. Vaultwarden's backup
+has also been restored into a scratch instance and logged in to
+(2026-11-29, below).
 
 ## Drill: prove the backups are restorable
 
@@ -149,6 +151,78 @@ Restore into the live volume (`/var/lib/k3s-apps-data/stalwart` on
    `cp -a`. The files belong to uid/gid 2000.
 4. `kubectl -n apps scale deploy/stalwart --replicas=1`, then log in to
    Bulwark and check the newest mail is there.
+
+## Restore: Vaultwarden
+
+`vaultwarden-backup` (`k3s-apps`, `argocd/vaultwarden/backup-cronjob.yaml`)
+takes an online SQLite snapshot at 04:15 to
+`/mnt/red-hdd/vaultwarden-backup/vaultwarden-db-<YYYYmmdd-HHMMSS>.sqlite3.gz`
+(14 days kept). `db.sqlite3` is the whole state: attachments and Sends
+are off, and Vaultwarden regenerates `rsa_key.pem` on start (that only
+signs out the clients).
+
+**Drill into a scratch instance** (done on 2026-11-29 with the
+2026-11-29 04:15 backup: 1 user, 204 entries, all decrypted in the web
+vault). It runs on the homeserver through the `docker` group, so it needs
+no sudo, the backup never leaves the host, and production stays untouched:
+
+1. Restore the newest backup into a throwaway volume and check it:
+
+   ```bash
+   docker volume create vw-drill
+   docker run --rm --network none --read-only \
+     -v /mnt/red-hdd/vaultwarden-backup:/backup:ro -v vw-drill:/data \
+     python:3.15-alpine python3 -c '
+   import glob, gzip, shutil, sqlite3
+   f = sorted(glob.glob("/backup/vaultwarden-db-*.sqlite3.gz"))[-1]
+   with gzip.open(f) as i, open("/data/db.sqlite3", "wb") as o: shutil.copyfileobj(i, o)
+   c = sqlite3.connect("/data/db.sqlite3")
+   print(f, c.execute("PRAGMA integrity_check").fetchone()[0],
+         "users", c.execute("select count(*) from users").fetchone()[0],
+         "ciphers", c.execute("select count(*) from ciphers").fetchone()[0])'
+   ```
+
+2. Start Vaultwarden (the live image tag from `deployment.yaml`) on
+   localhost only, with SSO off so the master password logs in. The web
+   vault refuses plain HTTP even on localhost, so give Rocket a one-day
+   self-signed certificate:
+
+   ```bash
+   d=$(mktemp -d)
+   openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+     -addext subjectAltName=DNS:localhost -keyout "$d/key.pem" -out "$d/cert.pem"
+   docker create --name vw-drill -p 127.0.0.1:8099:80 -v vw-drill:/data \
+     -e DOMAIN=https://localhost:8099 \
+     -e 'ROCKET_TLS={certs="/data/cert.pem",key="/data/key.pem"}' \
+     -e SSO_ENABLED=false -e SIGNUPS_ALLOWED=false -e DISABLE_ICON_DOWNLOAD=true \
+     ghcr.io/dani-garcia/vaultwarden:<live tag>
+   docker cp "$d/cert.pem" vw-drill:/data/ && docker cp "$d/key.pem" vw-drill:/data/
+   rm -rf "$d" && docker start vw-drill
+   ```
+
+3. From the laptop: `ssh -N -L 8099:127.0.0.1:8099 192.168.178.100`, open
+   `https://localhost:8099` (not the IP), accept the certificate warning,
+   log in with e-mail and master password in the **web vault** (the
+   extension and apps reject the self-signed certificate), open a few
+   entries. Change nothing.
+4. Clean up: `docker rm -f vw-drill && docker volume rm vw-drill`.
+
+**Restore into production** (not exercised yet). The data lives in the PVC
+`vaultwarden-data` in namespace `apps` (local-path on `k3s-node-1`). The
+Deployment sets `replicas: 1` and the apps Argo CD self-heals, so a plain
+`kubectl scale` to 0 is undone at once:
+
+1. In the apps Argo CD, turn off auto-sync for the `vaultwarden`
+   Application, then `kubectl -n apps scale deploy/vaultwarden --replicas=0`
+   and wait until the Pod is gone.
+2. On `k3s-node-1`, move the current `db.sqlite3` (and any
+   `db.sqlite3-wal`/`-shm`) aside in
+   `/var/lib/rancher/k3s/storage/<vaultwarden-data volume>_apps_vaultwarden-data/`
+   (volume name: `kubectl get pvc -n apps vaultwarden-data`), then
+   `gunzip -c` the backup into `db.sqlite3` there, owned by `1000:1000`
+   (the Pod's user).
+3. Turn auto-sync back on. Argo CD scales back to 1. Log in through
+   Authelia and check the newest entries.
 
 ## Restore: Paperless
 
