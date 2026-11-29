@@ -141,9 +141,18 @@ from the LAN.
 - [`ses-relay`](https://github.com/KandlerLi/ses-relay): MX, SPF (`-all`), DMARC and the SES DKIM records.
 - Public IP values are never recorded in Git.
 
-LAN DNS: clients use Blocky in k3s via the homeserver
+LAN DNS ends at Blocky in k3s, reached via the homeserver
 (`192.168.178.100:53` over IPv4, the `blocky-ipv6-relay` over IPv6; the
 homeserver's IPv6 address is pinned via EUI-64 since 2026-09-24).
+Over IPv4, clients get the FRITZ!Box as DNS. The FRITZ!Box forwards to
+Blocky because its own upstream DNSv4 server is set to `192.168.178.100`
+by hand (the fritzbox provider has no resource for it). Its fallback to
+public DNS stays on by choice (decided 2026-11-29): DNS keeps working
+while Blocky is down, but the FRITZ!Box can stay on the fallback
+afterwards and bypass Blocky (it did after the 2026-11-21 outage, until
+2026-11-27). `BlockyQueryLogStale` fires then. The first thing to try
+is re-saving the DNSv4 setting (not confirmed to help: in 2026-11 it
+switched back without a recorded re-save).
 Blocky's `customDNS` answers LAN-only names (today `argo-platform.jkandler.de`).
 The FRITZ!Box's DNS rebind protection has a host exception for that name
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
