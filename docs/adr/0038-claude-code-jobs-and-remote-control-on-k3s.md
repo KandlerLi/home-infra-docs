@@ -1,0 +1,184 @@
+# ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
+
+- Status: Proposed
+- Date: 2026-12-02
+- Deployment status: not built; laptop spikes done (tracker #85)
+- Touches: the AI agent boundary (no agent live since 2026-11-16,
+  [decisions](../decisions.md#open-webui-and-home_agent-retired)), the
+  Nextcloud boundary, cloud egress, secrets (ADR 0030)
+
+## Context
+
+Julian wants two things on the homeserver, both billed to his Claude
+subscription rather than a pay-per-token API key:
+
+1. **Scheduled jobs** that work on his Obsidian vault while the laptop is
+   off.
+2. **Phone access**: send a request from the Claude app (for example
+   "what do my notes say about X") and have it answered from the vault.
+
+The vault syncs through Nextcloud and is not a git repo. That rules out
+Claude's cloud scheduling, which only sees git repos. Open WebUI or
+another self-hosted chat frontend would need an API key, or a grey-area
+wrapper around the subscription, and a chat UI behind a public route,
+which is exactly what was retired on 2026-11-16. A custom MCP connector
+in the Claude app would let Anthropic's cloud call into a public endpoint
+in front of Nextcloud content.
+
+Claude Code covers both needs with official clients: `claude -p` for
+unattended runs and **Remote Control** (`claude remote-control`), which
+keeps a session on the host and shows it in the Claude app. Its
+connection goes out from the host, so it needs no inbound route.
+
+Findings from the laptop spikes (CLI 2.1.312, tracker #85):
+
+- A `claude setup-token` token is **inference-only**. `claude -p` works
+  with it, but Remote Control refuses it and needs a **full account
+  login** (`claude auth login`).
+- An empty config dir is not a clean slate. With a full login the
+  session also gets the account's claude.ai connectors (here: Claude
+  Docs) and Remote Control's own MCP server `claude-code-remote`, which
+  can create cloud sessions and scheduled tasks, register webhooks and
+  request more folders on the host. It also gets built-in tools with
+  outward effect (artifacts, push, messages).
+- Permission deny rules hold for all of them, including server-wide
+  rules for MCP servers and claude.ai connectors. With the deny list
+  below, a phone session could only read and search. Requests to write,
+  run shell commands, publish an artifact, use Claude Docs or request
+  another folder were refused, and so was a prompt-injection note that
+  asked for a file and a `curl`.
+
+## Decision
+
+A k3s app with two workloads. The agent never holds a Nextcloud
+credential and never gets a shell.
+
+### Placement
+
+- Its own namespace, managed like every app (`k3s-apps`, apps Argo CD,
+  ESO with its own `k3s-eso-<namespace>` role). It runs on the existing
+  nodes, but never on `k3s-node-2` (runner) or `k3s-node-3`
+  (Minecraft).
+- PodSecurity `restricted`, `automountServiceAccountToken: false`, no
+  Service, no ingress route.
+- **NetworkPolicy**: no ingress at all. Egress is DNS and HTTPS to
+  public addresses for the `claude` containers (Anthropic). The sync
+  containers may additionally reach `nextcloud-svc`, and the `nextcloud`
+  NetworkPolicy admits them by name, like `sankey-export`. No LAN, no
+  other cluster services.
+- A host Ansible role or a separate VM were considered. Both would reach
+  Nextcloud through the public route (an exception to the Nextcloud
+  boundary) and give up ESO, Argo CD and pod isolation. A VM's stronger
+  isolation is available later as a dedicated k3s node (see
+  Extensions).
+
+### Vault access: sync container plus files
+
+Each workload has a sync container that runs `nextcloudcmd` over
+WebDAV against `nextcloud-svc` and keeps a copy of the vault on the
+workload's volume. Only the sync container mounts the Nextcloud app
+password; the `claude` container sees files and nothing else.
+
+- Nextcloud account `claude-jobs`, non-admin. Its app password is
+  generated with `occ` and is not pre-provisioned in a secret store
+  (Nextcloud boundary).
+- Julian shares folders with it by hand: **read-only**, plus
+  **`Inbox/Claude` writable**. Nextcloud enforces this server-side, so a
+  change outside `Inbox/Claude` never reaches the vault, whatever the
+  agent or the sync container do.
+
+### Jobs workload (CronJob)
+
+- `claude -p` with the `setup-token` token, from Secrets Manager through
+  ESO, mounted as a file and read into the process environment only by
+  the entrypoint. `ANTHROPIC_API_KEY` is never set; the entrypoint fails
+  if it is.
+- Tools: `Read Glob Grep`, plus `Edit Write` limited to `Inbox/Claude/**`.
+- Each job's rules live in a `CLAUDE.md` in its working directory, not in
+  long prompts in the CronJob.
+- Sync runs before and after the agent step, in both directions.
+  Concurrent edits on the laptop end up as Nextcloud conflict copies; jobs
+  write new files rather than rewriting existing notes.
+- Pausing: `suspend: true` in Git.
+
+### Remote workload (Deployment, one replica)
+
+- `claude remote-control` in the vault copy, **read-only**: `Read Glob
+  Grep`.
+- Sync runs one way only (Nextcloud to volume), every few minutes.
+- **Full account login**, created once by Julian with `claude auth login`
+  through `kubectl exec -it` (runbook). It lives in the Claude config dir
+  on the workload's PVC and is never copied out. Like the Minecraft RCON
+  password (ADR 0036), it is created inside the workload and is not
+  stored in Secrets Manager. A catalog entry in `secrets-manager`'s
+  `runbooks/outside-secrets-manager.md` records what it is, where it
+  lives and how to revoke and renew it (no value).
+- Pausing: scale to 0 in Git. Revoking: log out from the claude.ai
+  account settings, or delete the PVC.
+
+### Tool restriction: managed settings
+
+One managed-settings file per workload, from a ConfigMap mounted
+read-only at `/etc/claude-code/managed-settings.json`, so neither the
+session nor anything it writes can loosen it. It allows the tools above
+and denies everything else that is known, in particular:
+
+- `Bash`, `WebFetch`, `WebSearch`, `Agent`, `NotebookEdit` (and `Edit`/
+  `Write` outside the jobs' path);
+- the MCP servers `claude-code-remote` and all claude.ai connectors
+  (`mcp__claude_ai_*`);
+- `Artifact*`, `DesignSync`, `SendUserFile`, `Cron*`, `RemoteTrigger`,
+  `ScheduleWakeup`, `SendMessage`, `SendToProject*`, `PushNotification`,
+  `*Worktree`.
+
+The CLI version is pinned in the image. Every bump repeats the refusal
+tests from the spike in the new version before it rolls out, because new
+built-in tools are allowed until they are denied.
+
+### Image
+
+One image with the pinned Claude CLI and `nextcloudcmd`, built in CI,
+digest-pinned in `k3s-apps`. Runs as a non-root uid with no write access
+outside its volumes.
+
+## Threat review
+
+| Threat | Bound |
+| --- | --- |
+| Prompt injection in a note | No shell, no network tools, no outward tools. Jobs can at most write nonsense into `Inbox/Claude`, which Nextcloud versions undo. Remote can at most give a wrong answer. |
+| Exfiltration | Only to Anthropic, which is the accepted egress below. Artifacts, docs, webhooks, cloud sessions and scheduled tasks are denied. |
+| Wider Nextcloud access | Agent has no Nextcloud credential. The account sees only Julian's shares, writable only in `Inbox/Claude`. |
+| Lateral movement | NetworkPolicy: no LAN, no cluster services. No ServiceAccount token. No shell to use them anyway. |
+| Pod, PVC or node compromise | Exposes the vault copy and the **full Claude account login** (chats, projects, Remote Control). Mitigations: MFA on the Claude account, login revocable from the account, PVC only on the app's node. This is the main residual risk this ADR accepts. |
+| Taking over the Claude account | Gives remote read access to the shared vault folders through the phone session. Mitigated by MFA on the account. |
+| Second access path | claude.ai projects can also ask the Remote Control host to work in its directory. Same tool limits apply; accepted. |
+| CLI update adds a tool | Pinned version, refusal tests on every bump. |
+
+## Egress
+
+Every note a job or a phone session reads goes to Anthropic under the
+Claude subscription's terms, finance notes included if they are shared.
+Julian accepts this explicitly for the folders he shares with
+`claude-jobs`. A folder that must not leave the house is not shared.
+
+## Extensions
+
+Each needs an amendment to this ADR with its own threat review:
+
+- **Writing from the phone**: `Edit Write` path-scoped, two-way sync.
+- **MCP servers**: one at a time, each with its own egress review.
+- **Bash**: requires a dedicated tainted k3s node, an egress policy of
+  internet-only (no LAN, no cluster), and a re-review of everything the
+  deny list currently guards, since a shell bypasses tool rules.
+
+## Consequences
+
+- An AI agent is live again, within the bounds above.
+- A full Claude account login lives in the cluster. If it expires without
+  refreshing, the remote workload fails until Julian logs in again
+  (runbook; lifetime under observation in tracker #85).
+- One more image to keep current, and a manual refusal test on every CLI
+  bump.
+- `security-invariants`: the AI agent boundary names this app and its
+  limits; the Nextcloud boundary lists `claude-jobs` next to
+  `sankey-export`.
