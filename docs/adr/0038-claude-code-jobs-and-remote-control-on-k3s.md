@@ -1,8 +1,9 @@
 # ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
 
-- Status: Proposed
+- Status: Proposed (write amendment 2026-12-02 Proposed)
 - Date: 2026-12-02
-- Deployment status: not built; laptop spikes done (tracker #85)
+- Deployment status: not built; laptop spikes done, secret, image,
+  namespace and Nextcloud account in place (tracker #85)
 - Touches: the AI agent boundary (no agent live since 2026-11-16,
   [decisions](../decisions.md#open-webui-and-home_agent-retired)), the
   Nextcloud boundary, cloud egress, secrets (ADR 0030)
@@ -165,7 +166,7 @@ Julian accepts this explicitly for the folders he shares with
 
 Each needs an amendment to this ADR with its own threat review:
 
-- **Writing from the phone**: `Edit Write` path-scoped, two-way sync.
+- **Writing from the phone**: decided in the amendment below.
 - **MCP servers**: one at a time, each with its own egress review.
 - **Bash**: requires a dedicated tainted k3s node, an egress policy of
   internet-only (no LAN, no cluster), and a re-review of everything the
@@ -182,3 +183,87 @@ Each needs an amendment to this ADR with its own threat review:
 - `security-invariants`: the AI agent boundary names this app and its
   limits; the Nextcloud boundary lists `claude-jobs` next to
   `sankey-export`.
+
+## Amendment (2026-12-02): write access to the whole vault, jobs and phone
+
+- Status: Proposed
+- Replaces the read-only shares plus `Inbox/Claude`, the jobs' path
+  limit, and the remote workload's read-only rule above. Covers the
+  "Writing from the phone" extension.
+
+### Context
+
+Julian shared the whole `second-brain` vault with `claude-jobs`
+(read-only, variant 1, 2026-12-02) and then decided that Claude should
+be able to change notes anywhere, from the jobs and from the phone.
+
+The vault also holds files that Julian's laptop executes or loads as
+instructions:
+
+- `.obsidian/` with `plugins/`: JavaScript that Obsidian runs on start
+  (including a Claude plugin for Obsidian);
+- `CLAUDE.md` at the vault root and `.claude/skills/`: instructions that
+  Claude Code and Claudian load when they work in the vault;
+- `.claudian/`: the plugin's sessions and tasks;
+- `.trash/`: deleted notes.
+
+Nextcloud can't exclude subfolders from a share's edit permission, so
+those paths have to be protected on the client side.
+
+### Decision
+
+- **Share:** `second-brain` with `claude-jobs`, **can edit**. The
+  separate `00-inbox/claude` share is no longer needed.
+- **Protected paths:** `.obsidian/`, `.claude/`, `.claudian/`, `.trash/`
+  and every `CLAUDE.md` are in the sync containers' `nextcloudcmd`
+  exclude list. They are never downloaded or uploaded, so the agent
+  neither reads nor writes them. The managed settings also deny
+  `Edit`/`Write` on these paths, in case a copy appears locally.
+- **Tools, both workloads:** `Read Glob Grep Edit Write`, limited to the
+  vault directory. Still no Bash, web, MCP or outward tools; the deny
+  list above stays.
+- **Reads are path-scoped too** (corrects the decision above, which allowed
+  `Read` without a path). Tested 2026-12-03 with CLI 2.1.334 and dummy
+  files: a bare `Read` reads any file the process can, which here includes
+  the Claude login and the token, and write access could then copy them
+  into a note. So only `Read(<vault>/**)` is allowed, and the Claude config
+  dir, the mounted secrets and `/proc` are denied explicitly.
+- **Permission mode `dontAsk`**: whatever is not allowed is refused instead
+  of prompted for, so the allow list is the boundary and the deny list the
+  second layer. Tested with `claude -p`; the test in the Pod repeats it
+  for Remote Control sessions, including a mode change from the phone.
+- **Sync, both workloads:** two-way. The jobs sync before and after the
+  agent step; the remote workload runs a loop every few minutes and once
+  more on shutdown.
+- **The vault copy is an `emptyDir`**, so the files and `nextcloudcmd`'s
+  sync journal are always lost together. A new Pod starts with an initial
+  sync, which only downloads. A journal that outlived its files would make
+  the next sync delete those files in Nextcloud, so the vault copy never
+  goes on a PVC.
+- Concurrent edits on the laptop and by the agent end up as Nextcloud
+  conflict copies; nothing is overwritten silently.
+
+### Threat review (additions)
+
+| Threat | Bound |
+| --- | --- |
+| Prompt injection rewrites notes | Possible anywhere in the vault except the protected paths. `Edit`/`Write` can't delete files, and without a shell the agent can't delete locally either. Every change is in Nextcloud's version history and can be restored. |
+| Code execution on the laptop through Obsidian plugins | Blocked: `.obsidian/` is excluded from sync and denied in the settings. |
+| Reprogramming Julian's laptop agents (`CLAUDE.md`, `.claude/skills/`, `.claudian/`) | Blocked the same way. |
+| **Injection carried to a laptop agent through an ordinary note** | **Accepted residual risk.** The server agent can write a note that Claude Code or Claudian on the laptop later reads, and those have a shell. The only bounds are the laptop agents' own permission prompts and Julian's review. With read-only access this path did not exist. |
+| Agent reads its own login or token and leaks it through a note | Reads limited to the vault, config dir, secrets and `/proc` denied, `dontAsk`. |
+| Sync deletes notes in bulk | The journal and the files share one `emptyDir`; no PVC for the vault copy. |
+| Account compromise (Claude or pod) | Now also gives write access to the vault, still not to the protected paths. Versions make it recoverable; MFA as before. |
+
+### Consequences
+
+- **The Remote Control login ends about four weeks after `claude auth
+  login` and renewing it does not extend that** (CLI notice, 2026-12-03).
+  Julian logs in again every four weeks; an expired login stops phone
+  access only, the jobs' token is separate.
+- Claude's changes land directly in the notes Julian works in. He sees
+  them through Nextcloud's activity log and versions, not in one inbox
+  folder.
+- The exclude list and the settings' deny rules must stay in step when
+  the vault gains new tool or config folders (for example another
+  Obsidian plugin's data directory).
