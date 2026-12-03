@@ -1,9 +1,10 @@
 # ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
 
-- Status: Proposed (write amendment 2026-12-02 Proposed)
+- Status: Accepted (2026-12-03, with the write amendment)
 - Date: 2026-12-02
-- Deployment status: not built; laptop spikes done, secret, image,
-  namespace and Nextcloud account in place (tracker #85)
+- Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
+  #263), refusal tests passed from the phone; the jobs are not built yet
+  (tracker #85)
 - Touches: the AI agent boundary (no agent live since 2026-11-16,
   [decisions](../decisions.md#open-webui-and-home_agent-retired)), the
   Nextcloud boundary, cloud egress, secrets (ADR 0030)
@@ -186,7 +187,7 @@ Each needs an amendment to this ADR with its own threat review:
 
 ## Amendment (2026-12-02): write access to the whole vault, jobs and phone
 
-- Status: Proposed
+- Status: Accepted (2026-12-03)
 - Replaces the read-only shares plus `Inbox/Claude`, the jobs' path
   limit, and the remote workload's read-only rule above. Covers the
   "Writing from the phone" extension.

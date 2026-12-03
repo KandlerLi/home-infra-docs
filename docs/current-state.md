@@ -174,16 +174,16 @@ rotated on 2026-11-27, [runbook](runbooks/rotate-k3s-server-token.md)):
 Workloads are declared in Git, never `kubectl apply` by hand:
 
 - **[`k3s-apps`](https://github.com/KandlerLi/k3s-apps)**: every app's manifests under `argocd/`, which Argo
-  CD syncs from `main` into `apps`, `auth` and `monitoring` (2026-11-14):
+  CD syncs from `main` into `apps`, `auth`, `claude-code` and `monitoring` (2026-11-14):
   the ingress (Traefik as a small Helm chart, every route in its
   `values.yaml`, ACME via DNS-01), Authelia, Blocky (+ query-log
   Postgres), Grafana, Alertmanager, kube-state-metrics, Alloy (Pod logs to
-  the homeserver's Loki), sankey_export (CronJob),
+  the homeserver's Loki), sankey_export (CronJob), Claude Code,
   Stalwart, Bulwark, Paperless, Vaultwarden, Headlamp and
   the landing page, PVCs included, and per app the ExternalSecrets that
   ESO turns into its Secrets from AWS Secrets Manager (ADR 0032, since
   2026-11-15); Reloader restarts a Pod when its Secret changes. No
-  Terraform since 2026-11-15; its CI (incl. sankey-export's image build)
+  Terraform since 2026-11-15; its CI (incl. sankey-export's and claude-code's image builds)
   runs on GitHub-hosted runners.
 - **[`stalwart-config`](https://github.com/KandlerLi/stalwart-config)** (CI-applied on merge, on its in-cluster
   runner): Stalwart's runtime settings through its management API.
@@ -221,6 +221,7 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 | `node-exporter` | privileged | node-exporter (host network, PID, filesystem) |
 | `monitoring` | restricted | Grafana, Alertmanager, kube-state-metrics, Alloy |
 | `auth` | restricted | Authelia |
+| `claude-code` | restricted | Claude Code Remote Control (ADR 0038) |
 | `apps` | restricted (from k3s-bootstrap#44) | every other `k3s-apps` workload, Traefik included |
 | `argocd` | restricted | Argo CD: controller, repo-server, server, Redis |
 | `argocd-platform` | restricted | the platform Argo CD (ADR 0037), plus its notifications controller |
@@ -229,14 +230,23 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 Volumes on
 `k3s-node-1` are static `Retain` PVs under `/var/lib/k3s-apps-data`
 (Blocky and Paperless Postgres, Paperless data, Bulwark, Traefik's ACME
-store, Stalwart's mail, the Minecraft world); Authelia and Vaultwarden use dynamic local-path
-claims.
+store, Stalwart's mail, the Minecraft world); Authelia, Vaultwarden and Claude Code (its
+login only) use dynamic local-path claims.
 
 ## Applications
 
-- **No AI chat or agent** since 2026-11-16: Open WebUI, `home_agent`
-  and its Nextcloud tools were retired with their data, to be set up
-  again from scratch ([decisions](decisions.md#open-webui-and-home_agent-retired)).
+- **Claude Code Remote Control** (ADR 0038; live 2026-12-03): driven from
+  the Claude app, no inbound route. A sync container copies the
+  `second-brain` vault from Nextcloud into an `emptyDir` and back every two
+  minutes (account `claude-jobs`, in-cluster on `nextcloud-svc`); Claude
+  reads that copy and changes `.md` files in it. No shell, web or MCP
+  tools; a managed hook enforces tools and paths in every permission mode.
+  `.obsidian/`, `.claude/`, `.claudian/`, `.trash/` and `CLAUDE.md` files
+  are never synced. The Claude account login lies on a PVC and ends about
+  every four weeks (current one 2027-01-01); renewal in k3s-apps'
+  `argocd/claude-code/README.md`. The scheduled jobs are not built yet. It
+  is the only AI agent: Open WebUI and `home_agent` were retired on
+  2026-11-16 ([decisions](decisions.md#open-webui-and-home_agent-retired)).
 - **Mail**: Stalwart for `info@`/`julian@jkandler.de`; inbound on 25,
   outbound relayed through SES (eu-central-1, production access),
   IMAP 993 / submission 465 with app passwords. Settings are code in
@@ -256,8 +266,8 @@ claims.
 - **Nextcloud** (ADR 0033): official image, rootless as `www-data` (33),
   with PostgreSQL 19, Redis, cron and notify_push in the same Pod;
   data directory `/mnt/black-hdd/nextcloud` over NFS, code and config on
-  node-local volumes. A NetworkPolicy admits only Traefik, sankey-export
-  and the backup Job.
+  node-local volumes. A NetworkPolicy admits only Traefik, sankey-export,
+  claude-code-remote and the backup Job.
 - **Euro-Office** (ADR 0034): document editor for Nextcloud, Euro-Office's
   Kubernetes build `cluster-docs` as proxy, docservice and converter,
   rootless as 101, with PostgreSQL, Redis and RabbitMQ in the same Pod; no

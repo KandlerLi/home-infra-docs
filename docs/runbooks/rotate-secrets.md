@@ -171,7 +171,9 @@ a real, if temporary, outage for that service.
 
 ## Category E: Nextcloud app passwords (dedicated bot accounts)
 
-`sankey_export_app_password` (`k3s-apps/sankey-export`).
+`sankey_export_app_password` (`k3s-apps/sankey-export`) and
+`nextcloud_app_password` (`k3s-apps/claude-code`, mint and store in one
+pipe: that secret's own runbook in `secrets-manager`).
 
 **Hard wall on automation:** a Nextcloud app password cannot mint
 another one, so minting the replacement always needs `occ` in the
