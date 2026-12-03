@@ -3,7 +3,8 @@
 - Status: Accepted (2026-12-03, with the write amendment)
 - Date: 2026-12-02
 - Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
-  #263), refusal tests passed from the phone; the jobs are not built yet
+  #263), refusal tests passed from the phone; first job (weekly review,
+  k3s-apps#265) live since 2026-12-03, limited to `00-inbox/claude/`
   (tracker #85)
 - Touches: the AI agent boundary (no agent live since 2026-11-16,
   [decisions](../decisions.md#open-webui-and-home_agent-retired)), the
