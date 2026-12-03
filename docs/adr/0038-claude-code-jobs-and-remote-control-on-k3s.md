@@ -230,8 +230,14 @@ those paths have to be protected on the client side.
   dir, the mounted secrets and `/proc` are denied explicitly.
 - **Permission mode `dontAsk`**: whatever is not allowed is refused instead
   of prompted for, so the allow list is the boundary and the deny list the
-  second layer. Tested with `claude -p`; the test in the Pod repeats it
-  for Remote Control sessions, including a mode change from the phone.
+  second layer. This holds only until someone switches the mode: the
+  Claude app can do that. Tested from the phone on 2026-12-03, `acceptEdits`
+  wrote a non-Markdown file in the vault and `auto` also one in `/tmp`,
+  while every deny rule held.
+- **Guard hook:** a managed `PreToolUse` hook therefore enforces the tool
+  list and the paths in every mode: only file tools, only the vault, writes
+  only to `.md` files, unknown tools refused. `auto` and bypass mode are
+  disabled.
 - **Sync, both workloads:** two-way. The jobs sync before and after the
   agent step; the remote workload runs a loop every few minutes and once
   more on shutdown.
