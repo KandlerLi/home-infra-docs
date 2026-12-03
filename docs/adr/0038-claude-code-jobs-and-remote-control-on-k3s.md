@@ -221,7 +221,17 @@ those paths have to be protected on the client side.
   `Edit`/`Write` on these paths, in case a copy appears locally.
 - **Tools, both workloads:** `Read Glob Grep Edit Write`, limited to the
   vault directory. Still no Bash, web, MCP or outward tools; the deny
-  list above is unchanged.
+  list above stays.
+- **Reads are path-scoped too** (corrects the decision above, which allowed
+  `Read` without a path). Tested 2026-12-03 with CLI 2.1.334 and dummy
+  files: a bare `Read` reads any file the process can, which here includes
+  the Claude login and the token, and write access could then copy them
+  into a note. So only `Read(<vault>/**)` is allowed, and the Claude config
+  dir, the mounted secrets and `/proc` are denied explicitly.
+- **Permission mode `dontAsk`**: whatever is not allowed is refused instead
+  of prompted for, so the allow list is the boundary and the deny list the
+  second layer. Tested with `claude -p`; the test in the Pod repeats it
+  for Remote Control sessions, including a mode change from the phone.
 - **Sync, both workloads:** two-way. The jobs sync before and after the
   agent step; the remote workload runs a loop every few minutes and once
   more on shutdown.
@@ -241,11 +251,16 @@ those paths have to be protected on the client side.
 | Code execution on the laptop through Obsidian plugins | Blocked: `.obsidian/` is excluded from sync and denied in the settings. |
 | Reprogramming Julian's laptop agents (`CLAUDE.md`, `.claude/skills/`, `.claudian/`) | Blocked the same way. |
 | **Injection carried to a laptop agent through an ordinary note** | **Accepted residual risk.** The server agent can write a note that Claude Code or Claudian on the laptop later reads, and those have a shell. The only bounds are the laptop agents' own permission prompts and Julian's review. With read-only access this path did not exist. |
+| Agent reads its own login or token and leaks it through a note | Reads limited to the vault, config dir, secrets and `/proc` denied, `dontAsk`. |
 | Sync deletes notes in bulk | The journal and the files share one `emptyDir`; no PVC for the vault copy. |
 | Account compromise (Claude or pod) | Now also gives write access to the vault, still not to the protected paths. Versions make it recoverable; MFA as before. |
 
 ### Consequences
 
+- **The Remote Control login ends about four weeks after `claude auth
+  login` and renewing it does not extend that** (CLI notice, 2026-12-03).
+  Julian logs in again every four weeks; an expired login stops phone
+  access only, the jobs' token is separate.
 - Claude's changes land directly in the notes Julian works in. He sees
   them through Nextcloud's activity log and versions, not in one inbox
   folder.
