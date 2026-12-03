@@ -11,6 +11,7 @@ Grouped by where each container runs. Details per hostname and auth:
 flowchart TB
     julian["Julian / remote clients<br/>[Person]"]
     ses["AWS SES<br/>[External Software System]"]
+    anthropic["Anthropic<br/>[External Software System]<br/>Claude, Remote Control relay"]
 
     subgraph k3s["k3s cluster (k3s-node-1)"]
         traefik["Traefik<br/>[Container: Traefik v3, file provider]<br/>TLS, routing, rate limits, security headers"]
@@ -25,6 +26,7 @@ flowchart TB
         paperlessdb[("Paperless DB<br/>[Container: PostgreSQL + Redis]")]
         vaultwarden["Vaultwarden<br/>[Container]<br/>Password manager, SQLite"]
         alloyk["Alloy<br/>[Container]<br/>Pod logs via the API"]
+        claude["Claude Code<br/>[Container]<br/>Remote Control on a synced vault copy"]
         other["Landing page, Headlamp,<br/>Argo CD, sankey_export<br/>[Containers]"]
         aio["Nextcloud<br/>[Container: k3s Pod]<br/>Files, calendar, contacts; PostgreSQL, Redis, notify_push"]
     end
@@ -45,6 +47,9 @@ flowchart TB
     stalwart -->|"Outbound relay"| ses
     grafana & paperless & bulwark & aio -->|"OIDC login"| authelia
     other -->|"WebDAV (sankey_export)"| aio
+    claude -->|"WebDAV, vault sync"| aio
+    claude -->|"HTTPS, outbound only"| anthropic
+    julian -->|"Claude app"| anthropic
     vaultwarden -->|"OIDC via Traefik ClusterIP"| traefik
     blocky --> blockydb
     paperless --> paperlessdb
@@ -62,8 +67,8 @@ flowchart TB
     classDef container fill:#438dd5,color:#fff,stroke:#0b4884
     classDef datastore fill:#2e8b57,color:#fff,stroke:#1d5c3a
     class julian person
-    class ses external
-    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,other,aio,prometheus,ntfy container
+    class ses,anthropic external
+    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,claude,other,aio,prometheus,ntfy container
     class blockydb,paperlessdb,loki,black,red datastore
 ```
 

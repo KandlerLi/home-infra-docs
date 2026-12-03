@@ -100,7 +100,7 @@ rootless as `www-data` (33); AIO's master container, which needed the
 Docker socket, is stopped (parked until AIO is removed). The public route
 has no forward-auth, like AIO's had: sync clients and apps sign in with
 app passwords, the web login goes only through Authelia (force-SSO). A
-NetworkPolicy admits Traefik, sankey-export and the backup Job only;
+NetworkPolicy admits Traefik, sankey-export, claude-code-remote and the backup Job only;
 PostgreSQL and Redis live in the same Pod.
 
 ### Self-hosted GitHub Actions runners
@@ -150,6 +150,11 @@ public-entry table; the rules are in the `check-security-invariants` skill.
 
 ## Data sent to cloud services
 
-No AI provider receives homeserver or Nextcloud data: the agent, Open WebUI
-and their Nextcloud tools were retired on 2026-11-16
+Anthropic receives what Claude Code reads from the `second-brain` vault,
+under Julian's Claude subscription: every note in it can be read, finances
+included, except the paths that are never synced
+([ADR 0038](adr/0038-claude-code-jobs-and-remote-control-on-k3s.md),
+"Egress" and the write amendment). No other homeserver or Nextcloud data
+goes to an AI provider: the earlier agent, Open WebUI and their Nextcloud
+tools were retired on 2026-11-16
 ([decisions](decisions.md#open-webui-and-home_agent-retired)).
