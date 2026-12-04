@@ -1,9 +1,8 @@
 # ADR 0039: Vikunja on k3s as the central task list, its API public without forward-auth
 
-- Status: Proposed
+- Status: Accepted (2026-12-04, trial ended early; see "Update 2026-12-04")
 - Date: 2026-12-03
-- Deployment status: live since 2026-12-04, trial until about 2026-12-18
-  (tracker #86); first login exposed two config gaps (Authelia access rule,
+- Deployment status: live since 2026-12-04; first login exposed two config gaps (Authelia access rule,
   `client_secret_basic`), both fixed in k3s-apps
 - Touches: the public boundary (a new route with `forward_auth: false`)
 
@@ -57,11 +56,11 @@ built like Vaultwarden (ADR 0028, 0029).
 
 | Threat | Bound |
 | --- | --- |
-| Flaw in Vikunja's API, reachable from the internet | Accepted for the trial. Single user, no registration, no passwords to guess, few features on; a takeover of the Pod reaches only DNS and Traefik, so also the public routes any client can reach, and the task data. |
+| Flaw in Vikunja's API, reachable from the internet | Accepted (for the trial, and since 2026-12-04 for good). Single user, no registration, no passwords to guess, few features on; a takeover of the Pod reaches only DNS and Traefik, so also the public routes any client can reach, and the task data. |
 | Stolen session on the phone | Revocable in Vikunja; token lifetimes as short as the app tolerates. |
 | Another app claims the `mdone://` scheme | Needs a malicious app on Julian's iPhone during a login; the code alone is useless without the client secret, which only Vikunja holds, so it would have to be redeemed through Vikunja's own API. |
 | Third-party iPhone app | Open source (MIT), says it talks only to the server; can be replaced. Task texts are in it. |
-| Task texts | May name private matters and, once issues are mirrored, infrastructure weaknesses: only titles that may lie on an internet-facing service are mirrored. |
+| Task texts | May name private matters and infrastructure weaknesses: only text that may lie on an internet-facing service goes into Vikunja; private details of a home-infra task go into a vault note (see the update). |
 
 ## Consequences
 
@@ -70,3 +69,19 @@ built like Vaultwarden (ADR 0028, 0029).
   API route.
 - Rollback: remove the two routes (the app keeps running in-cluster), then
   retire it.
+
+## Update 2026-12-04: adopted, the tracker archived
+
+Julian decided during the trial to keep Vikunja and drop the GitHub
+tracker. Open home-infra work lives in the project "Home-Infra", each task
+referenced as `HI-<n>` (also in PR titles, instead of `[#<n>]`). The
+private `KandlerLi/home-infra-tracker` is archived (repo-infra#78); its
+open issues were closed with a pointer to their task, and its history
+stays readable there.
+
+Vikunja stays neutral, as the threat review requires. What the private
+tracker used to hold, evidence and unfixed weaknesses, goes per task into
+`02-areas/home-infra-tasks/hi-<n>.md` in the `second-brain` vault
+(Nextcloud), referenced from the task by path only. The vault is also
+read by the agents of ADR 0038; that is no new reader, since they already
+see the rest of the vault.
