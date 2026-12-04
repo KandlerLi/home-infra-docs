@@ -223,7 +223,7 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 | `node-exporter` | privileged | node-exporter (host network, PID, filesystem) |
 | `monitoring` | restricted | Grafana, Alertmanager, kube-state-metrics, Alloy |
 | `auth` | restricted | Authelia |
-| `claude-code` | restricted | Claude Code Remote Control (ADR 0038) |
+| `claude-code` | restricted | Claude Code: Remote Control and the weekly review job (ADR 0038) |
 | `apps` | restricted (from k3s-bootstrap#44) | every other `k3s-apps` workload, Traefik included |
 | `argocd` | restricted | Argo CD: controller, repo-server, server, Redis |
 | `argocd-platform` | restricted | the platform Argo CD (ADR 0037), plus its notifications controller |
@@ -246,8 +246,9 @@ login only) use dynamic local-path claims.
   `.obsidian/`, `.claude/`, `.claudian/`, `.trash/` and `CLAUDE.md` files
   are never synced. The Claude account login lies on a PVC and ends about
   every four weeks (current one 2027-01-01); renewal in k3s-apps'
-  `argocd/claude-code/README.md`. The scheduled jobs are not built yet. It
-  is the only AI agent: Open WebUI and `home_agent` were retired on
+  `argocd/claude-code/README.md`. A CronJob (Sundays 19:00) writes a weekly
+  review into `00-inbox/claude/`, its only writable directory, with an
+  inference-only token. This is the only AI agent: Open WebUI and `home_agent` were retired on
   2026-11-16 ([decisions](decisions.md#open-webui-and-home_agent-retired)).
 - **Mail**: Stalwart for `info@`/`julian@jkandler.de`; inbound on 25,
   outbound relayed through SES (eu-central-1, production access),
