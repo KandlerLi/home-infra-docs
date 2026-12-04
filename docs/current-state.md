@@ -17,11 +17,11 @@ on a single fact.
 | Memory | 32 GiB (checked 2026-10-11) |
 | System disk | `/`, 231 GB, Samsung PM851 256 GB SSD, bought used (33,736 power-on hours, SMART clean, at install on 2026-10-31); also holds the k3s VM disks in `/var/lib/libvirt/k3s/` |
 | Live data | `/mnt/black-hdd`, 916 GB (Nextcloud data, torrent downloads, Paperless media) |
-| Backups | `/mnt/red-hdd`, 1.8 TB: `nextcloud-restic/`, `nextcloud-backup/`, `borg/` (AIO, kept until its removal), `authelia-backup/`, `paperless-export/`, `stalwart-backup/`, `vaultwarden-backup/`, `minecraft-backup/` |
+| Backups | `/mnt/red-hdd`, 1.8 TB: `nextcloud-restic/`, `nextcloud-backup/`, `borg/` (AIO, kept until its removal), `authelia-backup/`, `paperless-export/`, `stalwart-backup/`, `vaultwarden-backup/`, `vikunja-backup/`, `minecraft-backup/` |
 | Managed by | [`home-infra`](https://github.com/KandlerLi/home-infra): `site.yml` (host) and `k3s.yml` (k3s VMs, deliberately not part of `site.yml`) |
 
 `site.yml` roles, in order: `base`, `unattended_upgrades`, `storage`,
-`authelia_backup`, `stalwart_backup`, `vaultwarden_backup`,
+`authelia_backup`, `stalwart_backup`, `vaultwarden_backup`, `vikunja_backup`,
 `paperless_storage`, `nextcloud_storage`, `nfs_server`, `docker`,
 `nextcloud_aio` (parked), `monitoring`, `blocky_ipv6_relay`. The `*_backup`,
 `paperless_storage` and `nextcloud_storage` roles only keep host prerequisites
@@ -78,7 +78,7 @@ NFS volumes cleanly instead of hanging until SIGKILL.
 
 All to `192.168.101.10` only, all `root_squash` (`nfs_server` asserts
 both): `/mnt/red-hdd/authelia-backup`, `/mnt/red-hdd/stalwart-backup`,
-`/mnt/red-hdd/vaultwarden-backup`, `/mnt/black-hdd/paperless-media`,
+`/mnt/red-hdd/vaultwarden-backup`, `/mnt/red-hdd/vikunja-backup` (ADR 0039), `/mnt/black-hdd/paperless-media`,
 `/mnt/red-hdd/paperless-export` (checked 2026-11-16), `/mnt/red-hdd/minecraft-backup`
 (ADR 0036).
 
@@ -123,6 +123,8 @@ forward-auth sets for backends that treat both spellings alike.
 | `docs.jkandler.de` | Paperless-ngx | none; its own Authelia OIDC login, API by token |
 | `vault.jkandler.de` `/api/`, `/identity/`, `/notifications/hub` | Vaultwarden client API (ADR 0028, 0029) | none; login only through Authelia OIDC (`SSO_ONLY`, `julian_only`), password grant rejected |
 | `vault.jkandler.de` (rest) | Vaultwarden web vault | forward-auth; `/admin` unrouted (404) |
+| `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`julian_only`), local login and registration off |
+| `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `user:julian`, then Vikunja's own OIDC login |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD
 (ADR 0037). It has no public DNS record (Blocky maps it to
@@ -136,7 +138,7 @@ from the LAN.
 
 - [`dyndns`](https://github.com/KandlerLi/dyndns): the apex `jkandler.de` A record (dynamic, updated from the
   homeserver) and CNAMEs to it for `argo`, `auth`, `docs`, `grafana`,
-  `home`, `k8s`, `mail`, `minecraft`, `nextcloud`, `stalwart`, `vault`, `vpn`.
+  `home`, `k8s`, `mail`, `minecraft`, `nextcloud`, `stalwart`, `tasks`, `vault`, `vpn`.
 - [`website`](https://github.com/KandlerLi/website): `www` alias A/AAAA to CloudFront, the only AAAA record.
 - [`ses-relay`](https://github.com/KandlerLi/ses-relay): MX, SPF (`-all`), DMARC and the SES DKIM records.
 - Public IP values are never recorded in Git.
@@ -230,7 +232,7 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 Volumes on
 `k3s-node-1` are static `Retain` PVs under `/var/lib/k3s-apps-data`
 (Blocky and Paperless Postgres, Paperless data, Bulwark, Traefik's ACME
-store, Stalwart's mail, the Minecraft world); Authelia, Vaultwarden and Claude Code (its
+store, Stalwart's mail, the Minecraft world); Authelia, Vaultwarden, Vikunja and Claude Code (its
 login only) use dynamic local-path claims.
 
 ## Applications
@@ -254,6 +256,11 @@ login only) use dynamic local-path claims.
   set to Authelia OIDC). Runbook: `runbooks/stalwart-mail-server.md`.
 - **Paperless-ngx** (ADR 0023): media on `black-hdd`, nightly
   `document_exporter` to `red-hdd`, phone upload via the API with a token.
+- **Vikunja** (ADR 0039; live 2026-12-04, two-week trial, tracker #86): the
+  central task list on `tasks.jkandler.de`, SQLite, phone app mDone (OIDC).
+  CalDAV, link sharing, attachments, email reminders and webhooks are off;
+  NetworkPolicy allows only Traefik in, and out only DNS and Traefik.
+  Claude has no access to it.
 - **Vaultwarden** (ADR 0028, 0029; live 2026-11-10): password manager for
   website logins, test accounts only so far; nightly backup since 2026-11-10. Login only through Authelia
   OIDC, master password decrypts client-side. Orgs, Sends, attachments,
@@ -291,6 +298,7 @@ login only) use dynamic local-path claims.
 | Paperless | nightly `document_exporter` CronJob over NFS | `/mnt/red-hdd/paperless-export` |
 | Stalwart mail | none outside the k3s VM | — |
 | Vaultwarden (database only) | k3s CronJob 04:15, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vaultwarden-backup` |
+| Vikunja | k3s CronJob 04:30, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vikunja-backup` |
 | Minecraft world | `mc-backup` sidecar every 24 h from Pod start, `save-off` over RCON, tar over NFS, 14-day retention | `/mnt/red-hdd/minecraft-backup` |
 
 Backup age is alerted on via `backup-freshness` + Prometheus. Restorability
