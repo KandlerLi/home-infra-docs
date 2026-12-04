@@ -225,9 +225,8 @@ create-access-key`. Rotated live 2026-09-11: derive script against the
 new key, `put-secret-value` on `home-infra/monitoring`, `terraform
 apply` in [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) -- rolls *both* Alertmanager and Authelia
 automatically (`checksum/config` on each Deployment). No `site.yml`
-re-run needed -- confirmed live that Ansible's own `pre_tasks` only
-`assert` these values are non-empty, never template them into a file
-(Alertmanager itself moved to k3s outright). Verified for real with a
+re-run needed: home-infra's Ansible doesn't read the SES keys at all
+since 2026-12-04 (home-infra#193). Verified for real with a
 genuine SMTP AUTH + send against SES using the new credentials, not
 just a clean apply. See
 [`secrets-manager/secrets/home-infra/monitoring/README.md`](https://github.com/KandlerLi/secrets-manager/blob/main/secrets/home-infra/monitoring/README.md)
