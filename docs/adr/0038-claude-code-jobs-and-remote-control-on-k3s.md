@@ -1,6 +1,7 @@
 # ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
 
-- Status: Accepted (2026-12-03, with the write amendment)
+- Status: Accepted (2026-12-03, with the write amendment); Vikunja
+  amendment 2026-12-04 Proposed
 - Date: 2026-12-02
 - Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
   #263), refusal tests passed from the phone; first job (weekly review,
@@ -169,7 +170,8 @@ Julian accepts this explicitly for the folders he shares with
 Each needs an amendment to this ADR with its own threat review:
 
 - **Writing from the phone**: decided in the amendment below.
-- **MCP servers**: one at a time, each with its own egress review.
+- **MCP servers**: one at a time, each with its own egress review (first:
+  Vikunja, amendment below).
 - **Bash**: requires a dedicated tainted k3s node, an egress policy of
   internet-only (no LAN, no cluster), and a re-review of everything the
   deny list currently guards, since a shell bypasses tool rules.
@@ -275,3 +277,66 @@ those paths have to be protected on the client side.
 - The exclude list and the settings' deny rules must stay in step when
   the vault gains new tool or config folders (for example another
   Obsidian plugin's data directory).
+
+## Amendment (2026-12-04): Vikunja tasks through Vikunja's own MCP server
+
+- Status: Proposed
+- First MCP server for the agent (the "MCP servers" extension above), and
+  a first tool outside the vault. Vikunja itself: ADR 0039.
+
+### Context
+
+Julian wants Claude to read and write his tasks in Vikunja, from the
+laptop and from the homeserver, as a secretary that keeps the overview.
+Vikunja 2.8 ships an MCP server at `/api/v2/mcp` (`pkg/modules/mcp`). Per
+its source it accepts only API tokens, never a browser session; it lists
+and accepts only the tools the token's scopes allow, checked again on
+every call; and it never exposes credentials, the account, webhooks,
+shares, file transfer or admin routes. A token scoped to reading,
+creating and updating tasks and reading projects sees no delete tool at
+all. Writing an own MCP server, as first considered, would add code
+without a tighter boundary.
+
+### Decision
+
+- **Vikunja's built-in MCP server**, one API token per place, each with
+  only the scopes below and an expiry of at most 90 days:
+
+  | Token | Scopes | Used by |
+  | --- | --- | --- |
+  | remote | `mcp: access`, `tasks: read_all, read_one, create, update`, `projects: read_all, read_one` | Remote Control Pod |
+  | jobs | `mcp: access`, `tasks: read_all, read_one`, `projects: read_all, read_one` | jobs (weekly review: read only) |
+  | laptop | as remote | Claude Code on the laptop |
+
+  No `delete` scope anywhere, and no labels, comments, relations, bulk or
+  project writes.
+- **In the cluster** Claude Code talks to `http://vikunja-svc.apps/api/v2/mcp`;
+  the server is declared in the workloads' managed MCP config, nothing
+  else is allowed. The token comes from Secrets Manager (`k3s-apps/claude-code`)
+  through ESO into the `claude` container's environment only.
+- **Tool rules:** `guard.js` and the managed settings allow exactly the MCP
+  tools the token offers (`mcp__vikunja__*`), every other MCP server stays
+  denied. Remote Control may write without asking, like it edits notes;
+  the jobs only read.
+- **NetworkPolicies:** the `claude-code` Pods may reach `vikunja-svc` on
+  3456; Vikunja's policy admits them by namespace and label.
+- **On the laptop** the token is in `pass` (cataloged), read when Claude
+  Code starts, never on a command line. Claude Code asks before each write
+  there, as usual.
+
+### Threat review (additions)
+
+| Threat | Bound |
+| --- | --- |
+| Prompt injection makes Claude create, change or complete tasks | Possible, as intended for a secretary. Not deleting: the tokens have no delete scope, so Vikunja refuses it regardless of the client. Vikunja keeps no task history; the nightly SQLite backup (14 days) and the session transcripts are how a change gets undone. |
+| Injection reads tasks and leaks them | Only to Anthropic, the accepted egress; tasks may now hold more private matters than notes. |
+| Token leaves the `claude` container | `guard.js` blocks reads outside the vault (`/proc` included) and there is no shell. A leaked token works from the internet, since `/api/` is public (ADR 0039), but only within its scopes and until it expires or is revoked in Vikunja. |
+| Vikunja's MCP server grows new tools in an update | Only tools the token's scopes allow are listed; a Vikunja bump repeats a `tools/list` check with each token. |
+| Second network path for the Pod | Only to `vikunja-svc:3456`; still no LAN, no other cluster services. |
+
+### Consequences
+
+- Three tokens to rotate (rotation schedule, 90 days).
+- A Vikunja or Claude CLI bump repeats the refusal tests, now including
+  the task tools (no delete tool listed, writes refused for the jobs
+  token).
