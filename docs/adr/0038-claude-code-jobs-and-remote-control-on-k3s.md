@@ -300,16 +300,20 @@ without a tighter boundary.
 ### Decision
 
 - **Vikunja's built-in MCP server**, one API token per place, each with
-  only the scopes below and an expiry of at most 90 days:
+  only the scopes below and an expiry of at most 90 days. The scopes are
+  kept in k3s-apps' `scripts/vikunja-api-tokens.json`, and
+  `scripts/rotate-vikunja-api-token.sh` makes the tokens from it with
+  Julian's browser session (Vikunja doesn't let an API token make tokens):
 
   | Token | Scopes | Used by |
   | --- | --- | --- |
   | remote | `mcp: access`, `tasks: read_all, read_one, create, update`, `projects: read_all, read_one` | Remote Control Pod |
   | jobs | `mcp: access`, `tasks: read_all, read_one`, `projects: read_all, read_one` | jobs (weekly review: read only) |
-  | laptop | as remote | Claude Code on the laptop |
+  | laptop | as remote, plus `labels: create, read_all, read_one`, `tasks_labels: create, read_all, update_bulk`, `projects: views_buckets, views_buckets_tasks_update` | Claude Code on the laptop (amended 2026-12-04: mirrors the tracker's issues, labels and status into the project "Home-Infra") |
 
-  No `delete` scope anywhere, and no labels, comments, relations, bulk or
-  project writes.
+  No `delete` scope anywhere, and no comments, relations or project
+  writes. Only the laptop sets labels and moves tasks between Kanban
+  buckets.
 - **In the cluster** Claude Code talks to `http://vikunja-svc.apps/api/v2/mcp`;
   the server is declared in the workloads' managed MCP config, nothing
   else is allowed. The token comes from Secrets Manager (`k3s-apps/claude-code`)
@@ -333,6 +337,7 @@ without a tighter boundary.
 | Token leaves the `claude` container | `guard.js` blocks reads outside the vault (`/proc` included) and there is no shell. A leaked token works from the internet, since `/api/` is public (ADR 0039), but only within its scopes and until it expires or is revoked in Vikunja. |
 | Vikunja's MCP server grows new tools in an update | Only tools the token's scopes allow are listed; a Vikunja bump repeats a `tools/list` check with each token. |
 | Second network path for the Pod | Only to `vikunja-svc:3456`; still no LAN, no other cluster services. |
+| The laptop's token relabels or moves tasks wrongly | Labels and buckets only sort tasks, no content is lost; set back by hand. The token stays on the laptop, in `pass`. |
 
 ### Consequences
 
