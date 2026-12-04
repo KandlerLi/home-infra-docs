@@ -2,7 +2,9 @@
 
 - Status: Proposed
 - Date: 2026-12-03
-- Deployment status: not built (tracker #86)
+- Deployment status: live since 2026-12-04, trial until about 2026-12-18
+  (tracker #86); first login exposed two config gaps (Authelia access rule,
+  `client_secret_basic`), both fixed in k3s-apps
 - Touches: the public boundary (a new route with `forward_auth: false`)
 
 ## Context
