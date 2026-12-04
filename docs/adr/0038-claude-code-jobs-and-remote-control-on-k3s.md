@@ -309,7 +309,7 @@ without a tighter boundary.
   | --- | --- | --- |
   | remote | `mcp: access`, `tasks: read_all, read_one, create, update`, `projects: read_all, read_one` | Remote Control Pod |
   | jobs | `mcp: access`, `tasks: read_all, read_one`, `projects: read_all, read_one` | jobs (weekly review: read only) |
-  | laptop | as remote, plus `labels: create, read_all, read_one`, `tasks_labels: create, read_all, update_bulk`, `projects: views_buckets, views_buckets_tasks_update` | Claude Code on the laptop (amended 2026-12-04: mirrors the tracker's issues, labels and status into the project "Home-Infra") |
+  | laptop | as remote, plus `labels: create, read_all, read_one`, `tasks_labels: create, read_all, update_bulk`, `projects: views_buckets, views_buckets_tasks_update` | Claude Code on the laptop (amended 2026-12-04: mirrors the tracker's issues, labels and status into the project "Home-Infra"); also secrets-manager's rotation sync on the laptop |
 
   No `delete` scope anywhere, and no comments, relations or project
   writes. Only the laptop sets labels and moves tasks between Kanban
