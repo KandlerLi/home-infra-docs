@@ -227,7 +227,7 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 | `apps` | restricted (from k3s-bootstrap#44) | every other `k3s-apps` workload, Traefik included |
 | `argocd` | restricted | Argo CD: controller, repo-server, server, Redis |
 | `argocd-platform` | restricted | the platform Argo CD (ADR 0037), plus its notifications controller |
-| `default` | baseline | no workloads; only the `prometheus-kubelet` ServiceAccount |
+| `default` | baseline | no workloads |
 
 Volumes on
 `k3s-node-1` are static `Retain` PVs under `/var/lib/k3s-apps-data`
