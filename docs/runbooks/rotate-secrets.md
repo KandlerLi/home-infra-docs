@@ -259,18 +259,17 @@ went with it. Nothing to rotate here.
 
 ## Rotation reminders -- shipped, not the same thing as automated rotation
 
-[`secrets-manager`](https://github.com/KandlerLi/secrets-manager)'s own `rotation-schedule.json` +
-`.github/workflows/check-secret-rotation.yml` (2026-09-17) email a
-warning once a listed secret is within 7 days of a manually-recorded
-deadline -- a **reminder**, distinct from the "actually rotate it
-unattended" problem the rest of this section covers below. Rotation
-itself still stays manual; this only makes staleness visible instead
-of silent. It lists every manually rotated credential (only
-`k3s-apps/ghcr-pull-token`'s GitHub-enforced 90-day classic-PAT expiry
-is a hard deadline; the other intervals are hygiene). Since 2026-12-04
-the laptop also mirrors the schedule into the Vikunja project "Secret
-Rotation" (due dates, reminder 7 days before; ADR 0039 trial), the email
-stays the safety net. See [that repo's docs](https://github.com/KandlerLi/secrets-manager/blob/main/docs/README.md) for the full
+[`secrets-manager`](https://github.com/KandlerLi/secrets-manager)'s own `rotation-schedule.json` is mirrored into the
+Vikunja project "Secret Rotation" (ADR 0039): one task per listed secret,
+due on its manually-recorded deadline, with a reminder 7 days before -- a
+**reminder**, distinct from the "actually rotate it unattended" problem
+the rest of this section covers below. Rotation itself still stays
+manual; this only makes staleness visible instead of silent. It lists
+every manually rotated credential (only `k3s-apps/ghcr-pull-token`'s
+GitHub-enforced 90-day classic-PAT expiry is a hard deadline; the other
+intervals are hygiene). A daily reminder email did the same from
+2026-09-17 until 2026-12-04; it went once Vikunja was adopted.
+See [that repo's docs](https://github.com/KandlerLi/secrets-manager/blob/main/docs/README.md) for the full
 mechanism and how to add another secret to the list.
 
 ## Automated rotation -- reality check before building it
