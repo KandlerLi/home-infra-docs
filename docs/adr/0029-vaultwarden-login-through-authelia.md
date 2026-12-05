@@ -1,6 +1,6 @@
 # ADR 0029: Vaultwarden logs in through Authelia only (SSO)
 
-- Status: Accepted
+- Status: Accepted; refresh-token amendment 2026-12-05 Proposed
 - Date: 2026-11-10
 - Amends: [ADR 0028](0028-vaultwarden-public-without-forward-auth.md)
 - Deployment status: live since 2026-11-10 (`k3s-apps#161`, secret container `secrets-manager#47`, CI and operator read access `repo-infra#66`, `terraform-state#31`); verified from outside: a password grant is rejected with "SSO sign-in is required"
@@ -52,3 +52,32 @@ Vaultwarden logs in **only through Authelia** (`SSO_ENABLED`,
 - SSO is newer in Vaultwarden than its password login. The test
   accounts check that every client (web, browser extension, desktop,
   iOS) handles it before real accounts move in.
+
+## Amendment (2026-12-05): 30-day refresh token for the Bitwarden apps
+
+### Context
+
+Vaultwarden ties its session to the refresh token Authelia issues
+(`SSO_AUTH_ONLY_NOT_SESSION` unset, default `false`). The client had no
+lifespan of its own, so Authelia's default applied: 90 minutes. A
+Bitwarden app left idle for longer than that was logged out and needed
+the full SSO login again, against this ADR's intent that the apps keep
+their session.
+
+### Decision
+
+The `vaultwarden` client gets the custom lifespan `vaultwarden`:
+refresh tokens live **30 days**; access and ID tokens keep the defaults.
+The session stays tied to Authelia; `SSO_AUTH_ONLY_NOT_SESSION` stays
+off.
+
+### Consequences
+
+- A device that was signed in stays signed in for up to 30 idle days.
+  Unlocking still needs the master password (or the app's PIN or
+  biometrics) on the device.
+- Ending a session in Authelia still ends it in Vaultwarden, at the
+  latest when the next access token (1h) has to be refreshed.
+- A refresh token stolen from a signed-in device stays usable for 30 days instead
+  of 90 minutes; the vault data stays encrypted with the master
+  password.
