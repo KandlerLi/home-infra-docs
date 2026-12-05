@@ -17,11 +17,11 @@ on a single fact.
 | Memory | 32 GiB (checked 2026-10-11) |
 | System disk | `/`, 231 GB, Samsung PM851 256 GB SSD, bought used (33,736 power-on hours, SMART clean, at install on 2026-10-31); also holds the k3s VM disks in `/var/lib/libvirt/k3s/` |
 | Live data | `/mnt/black-hdd`, 916 GB (Nextcloud data, torrent downloads, Paperless media) |
-| Backups | `/mnt/red-hdd`, 1.8 TB: `nextcloud-restic/`, `nextcloud-backup/`, `borg/` (AIO, kept until its removal), `authelia-backup/`, `paperless-export/`, `stalwart-backup/`, `vaultwarden-backup/`, `vikunja-backup/`, `minecraft-backup/`, `laptop-restic/` |
+| Backups | `/mnt/red-hdd`, 1.8 TB: `nextcloud-restic/`, `nextcloud-backup/`, `borg/` (AIO, kept until its removal), `authelia-backup/`, `paperless-export/`, `stalwart-backup/`, `vaultwarden-backup/`, `vikunja-backup/`, `tickbook-backup/`, `minecraft-backup/`, `laptop-restic/` |
 | Managed by | [`home-infra`](https://github.com/KandlerLi/home-infra): `site.yml` (host) and `k3s.yml` (k3s VMs, deliberately not part of `site.yml`) |
 
 `site.yml` roles, in order: `base`, `unattended_upgrades`, `storage`,
-`authelia_backup`, `stalwart_backup`, `vaultwarden_backup`, `vikunja_backup`,
+`authelia_backup`, `stalwart_backup`, `vaultwarden_backup`, `vikunja_backup`, `tickbook_backup`,
 `paperless_storage`, `nextcloud_storage`, `nfs_server`, `docker`,
 `nextcloud_aio` (parked), `monitoring`, `blocky_ipv6_relay`. The `*_backup`,
 `paperless_storage` and `nextcloud_storage` roles only keep host prerequisites
@@ -78,7 +78,7 @@ NFS volumes cleanly instead of hanging until SIGKILL.
 
 All to `192.168.101.10` only, all `root_squash` (`nfs_server` asserts
 both): `/mnt/red-hdd/authelia-backup`, `/mnt/red-hdd/stalwart-backup`,
-`/mnt/red-hdd/vaultwarden-backup`, `/mnt/red-hdd/vikunja-backup` (ADR 0039), `/mnt/black-hdd/paperless-media`,
+`/mnt/red-hdd/vaultwarden-backup`, `/mnt/red-hdd/vikunja-backup` (ADR 0039), `/mnt/red-hdd/tickbook-backup`, `/mnt/black-hdd/paperless-media`,
 `/mnt/red-hdd/paperless-export` (checked 2026-11-16), `/mnt/red-hdd/minecraft-backup`
 (ADR 0036).
 
@@ -125,6 +125,7 @@ forward-auth sets for backends that treat both spellings alike.
 | `vault.jkandler.de` (rest) | Vaultwarden web vault | forward-auth; `/admin` unrouted (404) |
 | `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`julian_only`), local login and registration off |
 | `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `user:julian`, then Vikunja's own OIDC login |
+| `tickbook.jkandler.de` | tickbook household book | forward-auth for `user:julian`; the app takes the user from the `Remote-User` header |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD
 (ADR 0037). It has no public DNS record (Blocky maps it to
@@ -232,7 +233,7 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 Volumes on
 `k3s-node-1` are static `Retain` PVs under `/var/lib/k3s-apps-data`
 (Blocky and Paperless Postgres, Paperless data, Bulwark, Traefik's ACME
-store, Stalwart's mail, the Minecraft world); Authelia, Vaultwarden, Vikunja and Claude Code (its
+store, Stalwart's mail, the Minecraft world); Authelia, Vaultwarden, Vikunja, tickbook and Claude Code (its
 login only) use dynamic local-path claims.
 
 ## Applications
@@ -262,6 +263,13 @@ login only) use dynamic local-path claims.
   CalDAV, link sharing, attachments, email reminders and webhooks are off;
   NetworkPolicy allows only Traefik in, and out only DNS and Traefik.
   Claude has no access to it.
+- **tickbook** (HI-92): the household book on `tickbook.jkandler.de`
+  ([`tickbook`](https://github.com/KandlerLi/tickbook), own image on GHCR):
+  monthly planned income and expenses from templates, ticked off when
+  booked, plus accounts and net worth. SQLite, one book per user named by
+  Authelia's `Remote-User` header; NetworkPolicy allows only Traefik in
+  and nothing out. Meant to replace the Finanzfluss workbook and the
+  Sankey export.
 - **Vaultwarden** (ADR 0028, 0029; live 2026-11-10): password manager for
   website logins, test accounts only so far; nightly backup since 2026-11-10. Login only through Authelia
   OIDC, master password decrypts client-side. Orgs, Sends, attachments,
@@ -300,6 +308,7 @@ login only) use dynamic local-path claims.
 | Stalwart mail | none outside the k3s VM | — |
 | Vaultwarden (database only) | k3s CronJob 04:15, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vaultwarden-backup` |
 | Vikunja | k3s CronJob 04:30, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vikunja-backup` |
+| tickbook | k3s CronJob 04:45, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/tickbook-backup` |
 | Minecraft world | `mc-backup` sidecar every 24 h from Pod start, `save-off` over RCON, tar over NFS, 14-day retention | `/mnt/red-hdd/minecraft-backup` |
 | Laptop: `pass`, GPG, SSH, cloud CLI config | restic on the laptop (dotfiles `backup` role), hourly systemd user timer when at home (catches up after downtime), SFTP-only account `laptop-backup` (`laptop_backup` role), 7 daily / 4 weekly / 12 monthly; password on paper; a failed run notifies on the laptop, not in `backup-freshness` | `/mnt/red-hdd/laptop-restic` |
 
