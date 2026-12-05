@@ -301,7 +301,7 @@ login only) use dynamic local-path claims.
 | Vaultwarden (database only) | k3s CronJob 04:15, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vaultwarden-backup` |
 | Vikunja | k3s CronJob 04:30, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vikunja-backup` |
 | Minecraft world | `mc-backup` sidecar every 24 h from Pod start, `save-off` over RCON, tar over NFS, 14-day retention | `/mnt/red-hdd/minecraft-backup` |
-| Laptop: `pass`, GPG, SSH, cloud CLI config | restic on the laptop (dotfiles `backup` role), daily systemd user timer when at home, SFTP-only account `laptop-backup` (`laptop_backup` role), 7 daily / 4 weekly / 12 monthly; password on paper; a failed run notifies on the laptop, not in `backup-freshness` | `/mnt/red-hdd/laptop-restic` |
+| Laptop: `pass`, GPG, SSH, cloud CLI config | restic on the laptop (dotfiles `backup` role), hourly systemd user timer when at home (catches up after downtime), SFTP-only account `laptop-backup` (`laptop_backup` role), 7 daily / 4 weekly / 12 monthly; password on paper; a failed run notifies on the laptop, not in `backup-freshness` | `/mnt/red-hdd/laptop-restic` |
 
 Backup age is alerted on via `backup-freshness` + Prometheus. Restorability
 is checked by `home-infra`'s `scripts/verify-backups.sh` (all checks passed
