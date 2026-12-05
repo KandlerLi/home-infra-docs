@@ -125,7 +125,8 @@ forward-auth sets for backends that treat both spellings alike.
 | `vault.jkandler.de` (rest) | Vaultwarden web vault | forward-auth; `/admin` unrouted (404) |
 | `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`julian_only`), local login and registration off |
 | `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `user:julian`, then Vikunja's own OIDC login |
-| `tickbook.jkandler.de` | tickbook household book | forward-auth for `user:julian`; the app takes the user from the `Remote-User` header |
+| `tickbook.jkandler.de/mcp` | tickbook's MCP server for AI clients (ADR 0040) | none (reviewed exception); tickbook's own scoped API tokens only, `Remote-User` ignored |
+| `tickbook.jkandler.de` (rest) | tickbook household book | forward-auth for `user:julian`; the app takes the user from the `Remote-User` header |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD
 (ADR 0037). It has no public DNS record (Blocky maps it to
@@ -268,7 +269,10 @@ login only) use dynamic local-path claims.
   monthly planned income and expenses from templates, ticked off when
   booked, plus accounts and net worth. SQLite, one book per user named by
   Authelia's `Remote-User` header; NetworkPolicy allows only Traefik in
-  and nothing out. Replaced the Finanzfluss workbook and the Sankey
+  and nothing out. Since 1.1 an MCP server at `/mcp` (ADR 0040, HI-94),
+  public and authenticated only by per-user API tokens with scoped
+  permissions, so AI clients (Claude Code; claude.ai with 1.2's OAuth) can
+  read the book and, if allowed, tick entries off. Replaced the Finanzfluss workbook and the Sankey
   export (retired 2026-12, HI-93).
 - **Vaultwarden** (ADR 0028, 0029; live 2026-11-10): password manager for
   website logins, test accounts only so far; nightly backup since 2026-11-10. Login only through Authelia
