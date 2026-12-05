@@ -1,9 +1,9 @@
 # ADR 0029: Vaultwarden logs in through Authelia only (SSO)
 
-- Status: Accepted; refresh-token amendment 2026-12-05 Proposed
+- Status: Accepted; refresh-token amendment Accepted 2026-12-05
 - Date: 2026-11-10
 - Amends: [ADR 0028](0028-vaultwarden-public-without-forward-auth.md)
-- Deployment status: live since 2026-11-10 (`k3s-apps#161`, secret container `secrets-manager#47`, CI and operator read access `repo-infra#66`, `terraform-state#31`); verified from outside: a password grant is rejected with "SSO sign-in is required"
+- Deployment status: live since 2026-11-10 (`k3s-apps#161`, secret container `secrets-manager#47`, CI and operator read access `repo-infra#66`, `terraform-state#31`); verified from outside: a password grant is rejected with "SSO sign-in is required"; refresh-token amendment live since 2026-12-05 (`k3s-apps#292`), Authelia started with the custom lifespan
 
 ## Context
 
