@@ -2,8 +2,9 @@
 
 - Status: Accepted (2026-12-05)
 - Date: 2026-12-05
-- Deployment status: `/mcp` routed without forward-auth with tickbook 1.1.0; the OAuth paths follow
-  with tickbook 1.2 under this ADR
+- Deployment status: `/mcp` routed without forward-auth with tickbook 1.1.0 (2026-12-05); the OAuth
+  paths `/oauth/register`, `/oauth/token` and `/.well-known/oauth-*` joined the same route with
+  tickbook 1.2.0 (2026-12-05); `/oauth/authorize` stays behind forward-auth
 - Touches: the public boundary (a new route with `forward_auth: false`) and AI access to household
   data (the AI agent boundary)
 
