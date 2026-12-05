@@ -100,7 +100,7 @@ rootless as `www-data` (33); AIO's master container, which needed the
 Docker socket, is stopped (parked until AIO is removed). The public route
 has no forward-auth, like AIO's had: sync clients and apps sign in with
 app passwords, the web login goes only through Authelia (force-SSO). A
-NetworkPolicy admits Traefik, sankey-export, claude-code-remote and the backup Job only;
+NetworkPolicy admits Traefik, claude-code-remote and the backup Job only;
 PostgreSQL and Redis live in the same Pod.
 
 ### Self-hosted GitHub Actions runners

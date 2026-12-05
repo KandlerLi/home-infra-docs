@@ -38,7 +38,7 @@ describe no longer exist. Each file says where the thing lives now.
 - [Operate Nextcloud AIO](nextcloud-aio.md): Nextcloud runs in k3s since
   2026-11-21 (ADR 0033); AIO is parked until it is removed
 - [Enable the Sankey exporter](enable-sankey-export.md): moved to
-  [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) (2026-09-07). The home-agent, Open WebUI and
+  [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) (2026-09-07), retired there 2026-12-05 (tickbook replaces it). The home-agent, Open WebUI and
   Nextcloud-tools runbooks were deleted when those apps were retired
   (2026-11-16, [decisions](../decisions.md#open-webui-and-home_agent-retired)).
 - [Migrate AWS account bootstrap ownership](migrate-aws-account-bootstrap.md):

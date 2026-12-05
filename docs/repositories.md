@@ -32,10 +32,7 @@ Repository: [`home-infra`](https://github.com/KandlerLi/home-infra)
 
 Owns Ansible inventory, roles, playbooks, tests, encrypted variables,
 Nextcloud AIO master configuration, Traefik, storage, Docker,
-libvirt, the GitHub runner VM, and the Finanzfluss Sankey exporter
-(ADR 0015, a third dedicated Nextcloud account plus this repo's first
-non-containerized service — see `docs/runbooks/enable-sankey-export.md`),
-and a Traefik router that redirects the bare `jkandler.de` apex to
+libvirt, the GitHub runner VM, and a Traefik router that redirects the bare `jkandler.de` apex to
 `https://www.jkandler.de/` (`shared_ingress_apex_redirect_enabled`, ADR
 0016's Update section — no DNS/AWS change, deployed and live), and (ADR
 0017/0019) a `monitoring` role — Prometheus, Grafana, node_exporter,

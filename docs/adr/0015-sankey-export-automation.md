@@ -1,6 +1,6 @@
 # ADR 0015: Bring the Finanzfluss Sankey exporter into Ansible
 
-- Status: Accepted
+- Status: Superseded (retired 2026-12-05, replaced by tickbook; HI-93)
 - Date: 2026-08-22
 - Deployment status: Implemented, not yet deployed
 
