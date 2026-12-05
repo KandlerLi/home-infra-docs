@@ -78,6 +78,6 @@ off.
   biometrics) on the device.
 - Ending a session in Authelia still ends it in Vaultwarden, at the
   latest when the next access token (1h) has to be refreshed.
-- A stolen, unlocked-at-rest device token is useful for 30 days instead
+- A refresh token stolen from a signed-in device stays usable for 30 days instead
   of 90 minutes; the vault data stays encrypted with the master
   password.
