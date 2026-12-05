@@ -324,8 +324,8 @@ without a tighter boundary.
   the jobs only read.
 - **NetworkPolicies:** the `claude-code` Pods may reach `vikunja-svc` on
   3456; Vikunja's policy admits them by namespace and label.
-- **On the laptop** the token is in `pass` (cataloged), read when Claude
-  Code starts, never on a command line. Claude Code asks before each write
+- **On the laptop** the token is in `claude-pass` (cataloged, ADR 0041),
+  read when Claude Code starts, never on a command line. Claude Code asks before each write
   there, as usual.
 
 ### Threat review (additions)
@@ -337,7 +337,7 @@ without a tighter boundary.
 | Token leaves the `claude` container | `guard.js` blocks reads outside the vault (`/proc` included) and there is no shell. A leaked token works from the internet, since `/api/` is public (ADR 0039), but only within its scopes and until it expires or is revoked in Vikunja. |
 | Vikunja's MCP server grows new tools in an update | Only tools the token's scopes allow are listed; a Vikunja bump repeats a `tools/list` check with each token. |
 | Second network path for the Pod | Only to `vikunja-svc:3456`; still no LAN, no other cluster services. |
-| The laptop's token relabels or moves tasks wrongly | Labels and buckets only sort tasks, no content is lost; set back by hand. The token stays on the laptop, in `pass`. |
+| The laptop's token relabels or moves tasks wrongly | Labels and buckets only sort tasks, no content is lost; set back by hand. The token stays on the laptop, in `claude-pass` (ADR 0041). |
 
 ### Consequences
 
