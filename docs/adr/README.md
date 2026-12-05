@@ -50,3 +50,4 @@ Architecture decisions use short Markdown records with one of these states:
 | [0038](0038-claude-code-jobs-and-remote-control-on-k3s.md) | Accepted (Vikunja amendment Proposed) | Claude Code on k3s: scheduled vault jobs and Remote Control from the phone |
 | [0039](0039-vikunja-task-list.md) | Accepted | Vikunja on k3s as the central task list, its API public without forward-auth |
 | [0040](0040-tickbook-mcp-without-forward-auth.md) | Accepted | tickbook's MCP endpoint public without forward-auth, for AI clients with scoped tokens |
+| [0041](0041-claude-pass-store-on-the-laptop.md) | Accepted | A separate password store for Claude Code's tokens on the laptop |
