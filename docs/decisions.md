@@ -1055,6 +1055,26 @@ secret and pull Secret.
   `dyndns#57`. `k3s-apps`' required `Validate` check lost its only step,
   the home-agent checksum check; what replaces it is tracked.
 
+
+## sankey-export retired
+
+The procedure: [Retire a k3s app](runbooks/retire-k3s-app.md).
+
+On 2026-12-05 the `sankey-export` CronJob (ADR 0015) went. It rendered
+`Finanzfluss_Nextcloud.xlsx` to `finanzfluss-diagramm.png` in Nextcloud
+every minute; [tickbook](https://github.com/KandlerLi/tickbook) (HI-92)
+now draws the same Sankey per month from the planned and booked entries,
+so the workbook and the PNG are no longer maintained. Removed (HI-93): the
+CronJob and its image (private, `ghcr.io/kandlerli/sankey-export`), its
+hostPath state (only the last ETag), the `sankey-export` Nextcloud
+account with its app password and its NetworkPolicy admission, and both
+Secrets Manager groups: `k3s-apps/sankey-export` and
+`k3s-apps/ghcr-pull-token`.
+
+- **The GHCR pull token went with it.** sankey-export was the last private
+  own image: `claude-code` and `tickbook` are public, so neither the
+  cluster nor Renovate needs registry credentials any more, and the
+  classic PAT with its hard 90-day expiry is gone.
 ## Open WebUI takes its settings from env only
 
 Since 2026-11-15 Open WebUI runs with `ENABLE_PERSISTENT_CONFIG=False`

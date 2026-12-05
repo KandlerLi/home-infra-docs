@@ -1,6 +1,8 @@
 # Runbook: Enable the Finanzfluss Sankey exporter — retired
 
-**Retired 2026-09-07, not applicable to the current architecture.**
+**Retired 2026-09-07, not applicable to the current architecture.** The
+k3s CronJob that followed was retired too on 2026-12-05: tickbook draws
+the Sankey per month ([decisions](../decisions.md#sankey-export-retired)).
 This runbook described [`home-infra`](https://github.com/KandlerLi/home-infra)'s own systemd-timer-based
 deployment of the Sankey exporter (`ansible/playbooks/sankey-export.yml`,
 the `sankey_export` role and its `sankey-export.timer`/`.service`) — the

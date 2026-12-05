@@ -181,12 +181,12 @@ Workloads are declared in Git, never `kubectl apply` by hand:
   the ingress (Traefik as a small Helm chart, every route in its
   `values.yaml`, ACME via DNS-01), Authelia, Blocky (+ query-log
   Postgres), Prometheus, Loki, blackbox_exporter, Grafana, Alertmanager,
-  kube-state-metrics, Alloy (Pod logs to Loki), sankey_export (CronJob), Claude Code,
+  kube-state-metrics, Alloy (Pod logs to Loki), Claude Code, tickbook,
   Stalwart, Bulwark, Paperless, Vaultwarden, Headlamp and
   the landing page, PVCs included, and per app the ExternalSecrets that
   ESO turns into its Secrets from AWS Secrets Manager (ADR 0032, since
   2026-11-15); Reloader restarts a Pod when its Secret changes. No
-  Terraform since 2026-11-15; its CI (incl. sankey-export's and claude-code's image builds)
+  Terraform since 2026-11-15; its CI (incl. claude-code's image build)
   runs on GitHub-hosted runners.
 - **[`stalwart-config`](https://github.com/KandlerLi/stalwart-config)** (CI-applied on merge, on its in-cluster
   runner): Stalwart's runtime settings through its management API.
@@ -268,21 +268,18 @@ login only) use dynamic local-path claims.
   monthly planned income and expenses from templates, ticked off when
   booked, plus accounts and net worth. SQLite, one book per user named by
   Authelia's `Remote-User` header; NetworkPolicy allows only Traefik in
-  and nothing out. Meant to replace the Finanzfluss workbook and the
-  Sankey export.
+  and nothing out. Replaced the Finanzfluss workbook and the Sankey
+  export (retired 2026-12, HI-93).
 - **Vaultwarden** (ADR 0028, 0029; live 2026-11-10): password manager for
   website logins, test accounts only so far; nightly backup since 2026-11-10. Login only through Authelia
   OIDC, master password decrypts client-side. Orgs, Sends, attachments,
   icon downloads and push are off; NetworkPolicy allows only Traefik in,
   and out only DNS and Traefik (`auth.jkandler.de` is pinned to Traefik's
   ClusterIP). Infrastructure secrets stay in `pass`.
-- **Sankey export** (ADR 0015): k3s CronJob, every minute, renders the
-  Finanzfluss workbook to a PNG in Nextcloud via the `sankey-export`
-  account, in-cluster on `nextcloud-svc`.
 - **Nextcloud** (ADR 0033): official image, rootless as `www-data` (33),
   with PostgreSQL 19, Redis, cron and notify_push in the same Pod;
   data directory `/mnt/black-hdd/nextcloud` over NFS, code and config on
-  node-local volumes. A NetworkPolicy admits only Traefik, sankey-export,
+  node-local volumes. A NetworkPolicy admits only Traefik,
   claude-code-remote and the backup Job.
 - **Euro-Office** (ADR 0034): document editor for Nextcloud, Euro-Office's
   Kubernetes build `cluster-docs` as proxy, docservice and converter,

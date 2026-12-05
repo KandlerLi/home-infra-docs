@@ -40,13 +40,8 @@ own file under [`secrets-manager/secrets`](https://github.com/KandlerLi/secrets-
 
 ## Category A: plain credentials -- rotate anytime, no coordination needed
 
-`token` (`k3s-apps/ghcr-pull-token`, sankey-export's image pull and
-Renovate). Generate a new GHCR PAT, `put-secret-value`, then force an ESO
-sync of the pull Secret (see its runbook in
-[`secrets-manager`](https://github.com/KandlerLi/secrets-manager)).
-
 `k3s_ingress_acme_dns01_access_key_id` / `_secret_access_key`
-(`home-infra/ingress`) is the same shape but its own credential is
+(`home-infra/ingress`) is a plain credential, but it is
 itself Terraform-managed (`aws_iam_access_key.acme_dns01` in
 [`dyndns`](https://github.com/KandlerLi/dyndns), `lifecycle { create_before_destroy = true }`) -- rotate
 it with `terraform apply -replace=aws_iam_access_key.acme_dns01` there
@@ -171,9 +166,9 @@ a real, if temporary, outage for that service.
 
 ## Category E: Nextcloud app passwords (dedicated bot accounts)
 
-`sankey_export_app_password` (`k3s-apps/sankey-export`) and
-`nextcloud_app_password` (`k3s-apps/claude-code`, mint and store in one
-pipe: that secret's own runbook in `secrets-manager`).
+`nextcloud_app_password` (`k3s-apps/claude-code`, the `claude-jobs`
+account; mint and store in one pipe: that secret's own runbook in
+`secrets-manager`).
 
 **Hard wall on automation:** a Nextcloud app password cannot mint
 another one, so minting the replacement always needs `occ` in the
@@ -185,13 +180,8 @@ mint is scriptable.
 ```bash
 # the one manual step
 kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ user:auth-tokens:add \
-  --name "rotate-$(date +%F)" -- sankey-export
+  --name "rotate-$(date +%F)" -- claude-jobs
 ```
-
-For **`sankey_export_app_password`**, feed that token to
-[`k3s-apps/scripts/rotate-sankey-export-app-password.sh`](https://github.com/KandlerLi/k3s-apps/blob/main/scripts/rotate-sankey-export-app-password.sh) -- it does
-the `put-secret-value`, the `terraform apply`, waits for the next
-CronJob run to prove the token, and prints the revoke command.
 
 Revoke the superseded token only after confirming the new
 one works: `occ user:auth-tokens:list <account>` to get the ids, then

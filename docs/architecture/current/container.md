@@ -27,7 +27,7 @@ flowchart TB
         vaultwarden["Vaultwarden<br/>[Container]<br/>Password manager, SQLite"]
         alloyk["Alloy<br/>[Container]<br/>Pod logs via the API"]
         claude["Claude Code<br/>[Container]<br/>Remote Control on a synced vault copy"]
-        other["Landing page, Headlamp,<br/>Argo CD, sankey_export<br/>[Containers]"]
+        other["Landing page, Headlamp,<br/>Argo CD, tickbook<br/>[Containers]"]
         aio["Nextcloud<br/>[Container: k3s Pod]<br/>Files, calendar, contacts; PostgreSQL, Redis, notify_push"]
     end
 
@@ -46,7 +46,6 @@ flowchart TB
     bulwark -->|"JMAP"| stalwart
     stalwart -->|"Outbound relay"| ses
     grafana & paperless & bulwark & aio -->|"OIDC login"| authelia
-    other -->|"WebDAV (sankey_export)"| aio
     claude -->|"WebDAV, vault sync"| aio
     claude -->|"HTTPS, outbound only"| anthropic
     julian -->|"Claude app"| anthropic

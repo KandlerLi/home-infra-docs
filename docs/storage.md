@@ -46,7 +46,7 @@ The tree shows managed paths only. Live data on `black-hdd`, backups on
   Paperless 983/978).
 - k3s hostPath PV directories on node-1 whose workload runs as non-root
   are created by `home-infra`'s `k3s_node_host_path_dirs` with that
-  workload's uid/gid (sankey-export 10010, both Postgres 70), since a
+  workload's uid/gid (both Postgres 70, Nextcloud 33), since a
   Pod under PodSecurity `restricted` can't chown its own volume.
 - `downloads/` is visible in Nextcloud as an external storage, but it is
   not part of the Nextcloud Borg backup and has no backup of its own
