@@ -34,6 +34,8 @@ PASS/FAIL line per check:
 | `paperless` | every exported original exists and matches the checksum in `manifest.json` |
 | `stalwart` | the newest tarball extracts and holds RocksDB's `CURRENT` and the generated config |
 | `vaultwarden` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one user |
+| `vikunja` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one task |
+| `tickbook` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one user |
 | `nextcloud-db` | the newest Nextcloud `pg_dump` exists and `pg_restore` can list its tables |
 | `nextcloud-restic` | the restic repository opens with its password file, the newest snapshot is under 26 h old and covers `/mnt/black-hdd/nextcloud`, and the newest dump restored out of it is readable |
 | `borg` | the passphrase opens AIO's Borg repository and a file comes back intact from the newest archive (skipped once the repository is gone) |
@@ -223,6 +225,18 @@ Deployment sets `replicas: 1` and the apps Argo CD self-heals, so a plain
    (the Pod's user).
 3. Turn auto-sync back on. Argo CD scales back to 1. Log in through
    Authelia and check the newest entries.
+
+## Restore: tickbook
+
+`tickbook-backup` (`k3s-apps`, `argocd/tickbook/backup-cronjob.yaml`)
+takes an online SQLite snapshot at 04:45 to
+`/mnt/red-hdd/tickbook-backup/tickbook-db-<YYYYmmdd-HHMMSS>.sqlite3.gz`
+(14 days kept). `tickbook.db` is the whole state. Production restore
+works like Vaultwarden's above (not exercised yet), with these
+differences: the Application, Deployment and PVC are named `tickbook`
+and `tickbook-data`, the file is `tickbook.db` (move its `-wal`/`-shm`
+aside too), and it is owned by `973:973`, the ids the Pod and the backup
+share.
 
 ## Restore: Paperless
 
