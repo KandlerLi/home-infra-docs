@@ -154,7 +154,10 @@ Anthropic receives what Claude Code reads from the `second-brain` vault,
 under Julian's Claude subscription: every note in it can be read, finances
 included, except the paths that are never synced
 ([ADR 0038](adr/0038-claude-code-jobs-and-remote-control-on-k3s.md),
-"Egress" and the write amendment). No other homeserver or Nextcloud data
+"Egress" and the write amendment). tickbook's household data reaches
+Anthropic only through its MCP endpoint, when a client Julian gave an API
+token asks for it, within that token's permissions
+([ADR 0040](adr/0040-tickbook-mcp-without-forward-auth.md)). No other homeserver or Nextcloud data
 goes to an AI provider: the earlier agent, Open WebUI and their Nextcloud
 tools were retired on 2026-11-16
 ([decisions](decisions.md#open-webui-and-home_agent-retired)).
