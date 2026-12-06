@@ -223,8 +223,12 @@ Its own password lives only in Julian's password manager, same as
   password, public since `home-infra#53`/`k3s-apps#79`. Stalwart serves
   its own Let's Encrypt certificate for `stalwart.jkandler.de` on both
   (`k3s-apps#82`). Receiving and sending from a client confirmed
-  2026-10-11. Under SSO nobody can log into `/account`, so creating an
-  app password means switching the directory to internal briefly.
+  2026-10-11. Under SSO nobody can log into `/account`, but the admin API
+  key can create one for any account through the management API
+  (`x:AppPassword/set` with that account's `accountId`; Stalwart returns
+  the secret once), no directory switch. Confirmed 2026-12-06 for the
+  `immo` account, created the same way with `x:Account/set` (commands:
+  secrets-manager runbook `k3s-apps/claude-code.md`).
 - **No backup MX.** A homeserver outage delays inbound mail (senders
   retry for days) but doesn't lose it; short-retry automated senders
   could still be missed. Deliberately not built yet -- see chat/decision
