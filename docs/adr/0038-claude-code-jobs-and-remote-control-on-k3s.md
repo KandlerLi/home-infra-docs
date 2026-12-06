@@ -1,7 +1,8 @@
 # ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
 
 - Status: Accepted (2026-12-03, with the write amendment); Vikunja
-  amendment 2026-12-04 Proposed
+  amendment 2026-12-04 Proposed; property search amendment 2026-12-06
+  Proposed
 - Date: 2026-12-02
 - Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
   #263), refusal tests passed from the phone; first job (weekly review,
@@ -345,3 +346,74 @@ without a tighter boundary.
 - A Vikunja or Claude CLI bump repeats the refusal tests, now including
   the task tools (no delete tool listed, writes refused for the jobs
   token).
+
+## Amendment (2026-12-06): a daily property search job with mail in and out
+
+- Status: Proposed
+- First job that reads text written by strangers, and first network path
+  to Stalwart. Task: HI-101.
+
+### Context
+
+Julian is looking for a house and wants a daily digest of new listings
+that fit his criteria. ImmoScout24 sends its saved-search alerts by mail.
+Fetching the listing pages directly is not an option: the portal blocks
+automated clients and its terms forbid it. Contacting sellers is out of
+scope; Julian decides on every listing himself.
+
+### Decision
+
+- **A third CronJob in `claude-code`**, daily at 07:00 Berlin, labelled
+  `app: claude-code-immo`. It never mounts the vault, the Nextcloud
+  password, the Claude account login or a Vikunja token, and has no MCP
+  server.
+- **Dedicated Stalwart account `immo`** (`immo@jkandler.de`), used only as
+  the target of the portal's alerts. Its app password is in Secrets
+  Manager (`k3s-apps/claude-code`, key `immo_app_password`), never in
+  Julian's own mailbox.
+- **Three containers, one Pod**, the same pattern as the sync containers:
+  1. `fetch` (init, Python stdlib, holds the app password): reads new
+     mails over IMAPS, keeps only those from the portal's domain whose
+     `Authentication-Results` header written by Stalwart shows DMARC
+     pass, extracts each listing (expose ID, title, price, area, place,
+     text) into a file on a shared `emptyDir`. Everything else is
+     ignored.
+  2. `claude` (init, inference-only token): `claude -p` reads that file
+     and the criteria, and writes one `.md` file of lines
+     `<expose ID> | <score> | <reason>`. The managed settings and
+     `guard.js` are those of the jobs, with the job's own writable
+     directory: file tools only, no Bash, web or MCP.
+  3. `send` (holds the app password): parses those lines, drops IDs it did
+     not extract itself, strips URLs from reasons, builds the links as
+     `https://www.immobilienscout24.de/expose/<id>` and submits one mail
+     over port 465 to a fixed recipient, also when nothing matched. Only
+     after a successful send it moves the processed mails to a folder, so
+     a failed run retries them the next morning.
+- **Criteria and recipient are private**: they live in Secrets Manager
+  (`k3s-apps/claude-code`, keys `immo_criteria` and `immo_recipient`),
+  not in the public repo. The prompt in the repo is generic.
+- **NetworkPolicy**: a separate policy for `app: claude-code-immo` allows
+  DNS, public HTTPS (Anthropic) and `stalwart-smtp` in `apps` on 993 and
+  465. The other workloads' policy stays as it is; this Pod reaches
+  neither Nextcloud nor Vikunja.
+
+### Threat review (additions)
+
+| Threat | Bound |
+| --- | --- |
+| Prompt injection in a listing text | Claude has file tools only and writes one file. The worst outcome is a wrong score or an odd reason line in Julian's digest: links and recipient come from the `send` script, which also drops IDs it did not extract and strips URLs. |
+| Forged alert mails to `immo@` | `fetch` takes only mails from the portal's domain with DMARC pass in Stalwart's own header; the rest never reaches Claude. |
+| Exfiltration | The Pod holds listing data and the criteria; both may go to Anthropic, the accepted egress. Nothing from the vault or tasks is in reach. |
+| The app password leaks | It sits only in `fetch` and `send`, never in `claude`. It opens one mailbox that holds portal alerts and can send as `immo@jkandler.de` through SES; revoked in Stalwart, rotated in Secrets Manager. |
+| Second network path for the Pod | Only `stalwart-smtp` on 993 and 465; still no LAN and no other cluster services. Stalwart's own authentication applies. |
+| Mail volume | One mail a day to one recipient, from a script, not from Claude. |
+
+### Consequences
+
+- One more app password to rotate (`secrets-manager` rotation schedule).
+- Julian sets up the alerts on the portal and the `immo` account by hand
+  (runbook in `k3s-apps`' `argocd/claude-code/README.md`); creating the
+  app password needs the brief switch to the internal directory described
+  in the Stalwart runbook.
+- The AI agent boundary in `security-invariants` gains this job's egress
+  to Stalwart.
