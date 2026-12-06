@@ -1292,9 +1292,10 @@ nothing in Git said which package versions belonged on the hosts
 - **One timestamp for the whole archive:** the `debian_snapshot` role points
   `trixie` and `trixie-updates` at
   `snapshot.debian.org/archive/debian/<timestamp>/` on the homeserver and
-  every k3s VM, and each rollout runs `apt full-upgrade` to it
-  (`NEEDRESTART_MODE=l`, no reboot). The installed versions follow from
-  that one value in Git.
+  every k3s VM, and each rollout runs `apt full-upgrade` to it. Nothing
+  reboots, and nothing restarts services beyond the packages' own
+  maintainer scripts (needrestart is removed, HI-108). The installed
+  versions follow from that one value in Git.
 - **Security stays live:** `trixie-security` comes from `deb.debian.org`
   and unattended-upgrades installs it daily. A security fix shouldn't wait
   for a PR to be merged.
