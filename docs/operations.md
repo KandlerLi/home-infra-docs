@@ -103,6 +103,13 @@ runners are online: both VMs cold-start from the black HDD (measured
 2026-10-25). Nextcloud comes back with `k3s-node-1`. The "CI – GitHub runners"
 Grafana dashboard shows the runners recovering.
 
+The `RebootPending` alert (a kernel update installed over 7 days ago,
+not yet booted) is the usual reason. One homeserver reboot clears it for
+the k3s VMs too, since they restart with the host. If only a VM is
+affected, `sudo reboot` inside it is enough. That VM's Pods are gone until
+it is back, and on `k3s-node-1` that means every app. Check afterwards:
+`node_reboot_required` is 0 within 15 minutes, and the alert resolves.
+
 ## Planned shutdown (hardware maintenance)
 
 Copy [`home-infra/scripts/shutdown-homeserver-for-maintenance.sh`](https://github.com/KandlerLi/home-infra/blob/main/scripts/shutdown-homeserver-for-maintenance.sh)
