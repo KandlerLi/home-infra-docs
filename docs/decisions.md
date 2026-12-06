@@ -1280,3 +1280,42 @@ manual `apt upgrade` had pulled (HI-105). Now:
   packages can't be pinned one by one without blocking security updates.
   HI-106 pins the Debian archive to a snapshot.debian.org timestamp
   instead.
+
+## Debian packages pinned to a snapshot timestamp
+
+On 2026-12-06 the homeserver had 34 upgrades pending, out of 1012
+installed packages: Debian 13.8 (released 2026-11-21) and Docker, none
+from `-security`. unattended-upgrades only installs security fixes, and
+nothing in Git said which package versions belonged on the hosts
+(HI-106). Now:
+
+- **One timestamp for the whole archive:** the `debian_snapshot` role points
+  `trixie` and `trixie-updates` at
+  `snapshot.debian.org/archive/debian/<timestamp>/` on the homeserver and
+  every k3s VM, and each rollout runs `apt full-upgrade` to it
+  (`NEEDRESTART_MODE=l`, no reboot). The installed versions follow from
+  that one value in Git.
+- **Security stays live:** `trixie-security` comes from `deb.debian.org`
+  and unattended-upgrades installs it daily. A security fix shouldn't wait
+  for a PR to be merged.
+- **Renovate bumps it monthly:** a custom datasource on
+  `snapshot.debian.org/mr/timestamp/` proposes the newest timestamp at
+  least three days old, in the nights of the 1st to 7th. An open PR isn't
+  rebased onto newer snapshots, because one is taken every six hours.
+  `scripts/debian-snapshot-diff.sh` in home-infra lists what a timestamp
+  would upgrade on every host.
+- **First timestamp before 13.8** (`20261120T000000Z`): the rollout that
+  introduces the role changes nothing but `tzdata` on two VMs, and 13.8
+  comes as the first Renovate PR.
+- **Rejected: pinning each package.** About a thousand interdependent
+  versions, dozens of PRs per point release, and pins would block
+  security updates.
+- **Rejected: a custom workflow that opens PRs only when the archive
+  changed.** It would need its own GitHub App token (PRs opened with
+  `GITHUB_TOKEN` don't trigger the required checks) and code to diff
+  Release files. `trixie-updates` is re-signed daily even without
+  changes, so its `Date` doesn't tell. A monthly PR that sometimes
+  changes little is cheaper.
+- **Trade-off:** apt depends on snapshot.debian.org during rollouts (not
+  for security updates). It is known to be slow at times. If it is down,
+  a rollout fails at the upgrade step, and the hosts stay as they were.
