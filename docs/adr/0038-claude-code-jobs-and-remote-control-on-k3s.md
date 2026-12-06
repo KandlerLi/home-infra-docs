@@ -378,11 +378,12 @@ scope; Julian decides on every listing himself.
      pass, extracts each listing (expose ID, title, price, area, place,
      text) into a file on a shared `emptyDir`. Everything else is
      ignored.
-  2. `claude` (init, inference-only token): `claude -p` reads that file
-     and the criteria, and writes one `.md` file of lines
-     `<expose ID> | <score> | <reason>`. The managed settings and
-     `guard.js` are those of the jobs, with the job's own writable
-     directory: file tools only, no Bash, web or MCP.
+  2. `claude` (init, inference-only token): `claude -p --tools ""` gets
+     the prompt, the criteria and that file on stdin and answers on stdout
+     with lines `<expose ID> | <score> | <summary> | <reason>`. It has no
+     tools at all: the flag offers none, its managed settings deny every
+     tool including the file tools, `guard.js` allows no write, and it
+     has no MCP server.
   3. `send` (holds the app password): parses those lines, drops IDs it did
      not extract itself, strips URLs from reasons, builds the links as
      `https://www.immobilienscout24.de/expose/<id>` and submits one mail
@@ -401,7 +402,7 @@ scope; Julian decides on every listing himself.
 
 | Threat | Bound |
 | --- | --- |
-| Prompt injection in a listing text | Claude has file tools only and writes one file. The worst outcome is a wrong score or an odd reason line in Julian's digest: links and recipient come from the `send` script, which also drops IDs it did not extract and strips URLs. |
+| Prompt injection in a listing text | Claude has no tools; its only output is its answer. The worst outcome is a wrong score or an odd reason line in Julian's digest: links and recipient come from the `send` script, which also drops IDs it did not extract and strips URLs. |
 | Forged alert mails to `immo@` | `fetch` takes only mails from the portal's domain with DMARC pass in Stalwart's own header; the rest never reaches Claude. |
 | Exfiltration | The Pod holds listing data and the criteria; both may go to Anthropic, the accepted egress. Nothing from the vault or tasks is in reach. |
 | The app password leaks | It sits only in `fetch` and `send`, never in `claude`. It opens one mailbox that holds portal alerts and can send as `immo@jkandler.de` through SES; revoked in Stalwart, rotated in Secrets Manager. |
