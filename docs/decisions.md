@@ -1259,3 +1259,24 @@ repository is public, so GitHub-hosted minutes cost nothing.
   it. The next start failed, see the runbook.
 - **Cost:** Terraform providers and CI images download fresh on every
   job; a homeserver outage no longer blocks CI except for `stalwart-config`.
+
+## Docker packages pinned and bumped by Renovate
+
+Until 2026-12-06 the `docker` role installed Docker's packages with
+`state: present`, so the version on the homeserver was whatever the last
+manual `apt upgrade` had pulled (HI-105). Now:
+
+- **Exact versions in Git:** `docker_packages` in the role's defaults maps
+  each package (`docker-ce`, `-cli`, `-rootless-extras`, `containerd.io`,
+  the buildx and compose plugins) to its version, and the role holds them
+  with `apt-mark hold`, so neither a manual upgrade nor a Recommends pull
+  moves them.
+- **Renovate's `deb` datasource** reads Docker's `Packages.gz` for trixie
+  and opens one grouped PR, `Docker CE packages`, with a warning that the
+  rollout restarts every container. That repository has no release
+  timestamps, so the three-day wait doesn't apply (`timestamp-optional`).
+- **Rollout stays manual** (`scripts/roll-out.sh apply`), as before.
+- **Not for every Debian package:** about a thousand interdependent
+  packages can't be pinned one by one without blocking security updates.
+  HI-106 pins the Debian archive to a snapshot.debian.org timestamp
+  instead.
