@@ -1,10 +1,10 @@
 # ADR 0042: Per-app access groups in Authelia
 
-- Status: Proposed
+- Status: Accepted (2026-12-07)
 - Date: 2026-12-07
-- Deployment status: forward-auth subjects and OIDC policies in
-  [`k3s-apps#311`](https://github.com/KandlerLi/k3s-apps/pull/311); the
-  filtered home page not yet built (HI-111)
+- Deployment status: live (2026-12-07): forward-auth subjects and OIDC policies in
+  [`k3s-apps#311`](https://github.com/KandlerLi/k3s-apps/pull/311), the
+  filtered home page in [`k3s-apps#312`](https://github.com/KandlerLi/k3s-apps/pull/312)
 - Touches: public boundary (who passes forward-auth on each route) and
   authentication (Authelia OIDC client policies)
 
