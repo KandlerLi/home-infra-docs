@@ -31,7 +31,8 @@ built like Vaultwarden (ADR 0028, 0029).
 - **Two routes:** the web UI behind Authelia forward-auth; `/api/` without
   it. `/dav`, `/feeds` and every other path stay behind forward-auth.
   Rate limit and body limit on both.
-- **Login only through Authelia** (`julian_only`, two-factor, as for the
+- **Login only through Authelia** (`julian_only`, since ADR 0042's
+  amendment `tasks_users`; two-factor, as for the
   other clients): `auth.local.enabled: false`,
   `service.enableregistration: false`. The client's redirect URIs are the
   web callback and `mdone://oidc-callback`.

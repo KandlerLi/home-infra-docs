@@ -113,21 +113,21 @@ forward-auth sets for backends that treat both spellings alike.
 | `jkandler.de` | 301 to `www.jkandler.de` | none |
 | `www.jkandler.de` | static site, S3 + CloudFront ([`website`](https://github.com/KandlerLi/website), ADR 0016) | none (not via the homeserver) |
 | `auth.jkandler.de` | Authelia | none (it is the login) |
-| `nextcloud.jkandler.de` | Nextcloud on k3s (ADR 0033); `/push` to notify_push | none (reviewed exception: sync clients and apps use app passwords); the web login only through Authelia OIDC (force-SSO, `nextcloud_users`) |
-| `nextcloud.jkandler.de/eurooffice` | Euro-Office editor (ADR 0034) | forward-auth for `user:julian` (no editing from the phone app or public shares) |
+| `nextcloud.jkandler.de` | Nextcloud on k3s (ADR 0033); `/push` to notify_push | none (reviewed exception: sync clients and apps use app passwords); the web login only through Authelia OIDC (force-SSO, `nextcloud_users`: `group:nextcloud`) |
+| `nextcloud.jkandler.de/eurooffice` | Euro-Office editor (ADR 0034) | forward-auth for `group:office` (no editing from the phone app or public shares) |
 | `grafana.jkandler.de` | Grafana | forward-auth for `group:admins`, then Grafana's own OIDC login (`admins_only`) |
 | `home.jkandler.de` | landing page | forward-auth for every signed-in user (ADR 0042) |
 | `k8s.jkandler.de` | Headlamp (read-only cluster UI) | forward-auth for `group:admins` |
 | `argo.jkandler.de` | Argo CD (ADR 0031) | forward-auth for `user:julian` only, then Argo CD's own OIDC login (`julian_only`) |
-| `mail.jkandler.de` | Bulwark webmail | forward-auth for `group:mail` or `group:admins`; Authelia SSO into the mailbox (`mail_users`) |
+| `mail.jkandler.de` | Bulwark webmail | forward-auth for `group:mail`; Authelia SSO into the mailbox (`mail_users`) |
 | `stalwart.jkandler.de` | Stalwart | protocol paths (JMAP, CalDAV/CardDAV): none, Stalwart's own auth; `/admin`, `/account` and the management API: forward-auth for `group:admins` |
-| `docs.jkandler.de` | Paperless-ngx | none; its own Authelia OIDC login, API by token |
-| `vault.jkandler.de` `/api/`, `/identity/`, `/notifications/hub` | Vaultwarden client API (ADR 0028, 0029) | none; login only through Authelia OIDC (`SSO_ONLY`, `julian_only`), password grant rejected |
-| `vault.jkandler.de` (rest) | Vaultwarden web vault | forward-auth for `user:julian`; `/admin` unrouted (404) |
-| `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`julian_only`), local login and registration off |
-| `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `user:julian`, then Vikunja's own OIDC login |
+| `docs.jkandler.de` | Paperless-ngx | none; its own Authelia OIDC login (`paperless_users`; superuser only through `paperless-admins`), API by token |
+| `vault.jkandler.de` `/api/`, `/identity/`, `/notifications/hub` | Vaultwarden client API (ADR 0028, 0029) | none; login only through Authelia OIDC (`SSO_ONLY`, `vault_users`), password grant rejected |
+| `vault.jkandler.de` (rest) | Vaultwarden web vault | forward-auth for `group:vault`; `/admin` unrouted (404) |
+| `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`tasks_users`), local login and registration off |
+| `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `group:tasks`, then Vikunja's own OIDC login |
 | `tickbook.jkandler.de/mcp`, `/oauth/register`, `/oauth/token`, `/.well-known/oauth-*` | tickbook's MCP server for AI clients and the OAuth endpoints they get tokens from (ADR 0040) | none (reviewed exception); tickbook's own scoped tokens only, `Remote-User` ignored; tokens only for a code a user approved on `/oauth/authorize`, which stays behind forward-auth |
-| `tickbook.jkandler.de` (rest) | tickbook household book | forward-auth for `user:julian`; the app takes the user from the `Remote-User` header |
+| `tickbook.jkandler.de` (rest) | tickbook household book | forward-auth for `group:tickbook`; the app takes the user from the `Remote-User` header |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD
 (ADR 0037). It has no public DNS record (Blocky maps it to
