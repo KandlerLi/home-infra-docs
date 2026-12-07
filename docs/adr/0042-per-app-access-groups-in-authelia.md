@@ -61,3 +61,38 @@ user. `home.jkandler.de`, the landing page, lists every app.
 - Adding an app: a group, a forward-auth rule and OIDC policy with that
   group, and a tile wrapped in its SSI condition.
 - Nothing changes for `julian`, who is in `admins`.
+
+## Amendment 2026-12-07: personal apps take their own groups
+
+- Status: Accepted (2026-12-07)
+- Deployment status: in [`k3s-apps#316`](https://github.com/KandlerLi/k3s-apps/pull/316)
+
+The decision above left the apps that hold one person's data at
+`user:julian`, so giving a second person one of them meant editing rules
+per user. And `admins` reached every group-based app, so a second admin
+would also have reached other people's mailboxes and files. Paperless
+synced its superuser flag from `admins`: any admin would have seen every
+document.
+
+- **`admins` is operations only:** Grafana, Headlamp, Stalwart admin.
+- **Every app with a person's own data takes its own group, which never
+  admits `admins`:** `mail`, `nextcloud`, `office` (Euro-Office),
+  `paperless`, `tasks` (Vikunja), `tickbook`, `vault` (Vaultwarden). The
+  forward-auth rule and the OIDC policy (`mail_users`, `nextcloud_users`,
+  `paperless_users`, `tasks_users`, `vault_users`) name the same group.
+  `julian` holds all of them explicitly.
+- **Both Argo CDs stay `user:julian`** (ADR 0031, 0037).
+- **Paperless superuser:** `PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP`
+  is `paperless-admins`, held only by `julian`.
+- **One email per person:** Stalwart and Vaultwarden match an OIDC
+  sign-in to an account by email, so no two Authelia users share an
+  address, and a user's address is their own. A test user's address is
+  one nobody owns (`*.invalid`).
+- **Vaultwarden:** the group only lets a person reach it; their account
+  is still created by hand with SSO sign-ups opened briefly (ADR 0028).
+
+| Threat | Bound |
+| --- | --- |
+| An admin reads someone's mail, files, documents or vault | `admins` is in no personal app's rule or policy; Paperless superuser needs `paperless-admins`. |
+| A user signs in to someone else's account in an app | Each address belongs to one person; apps that match by email then find only that person's account. |
+| A new user sees existing Paperless documents | Needs both `paperless` and Paperless permissions: a signed-up user gets none by default, but documents without an owner are visible to every user with view permission. Before the first second user, give every document an owner. |

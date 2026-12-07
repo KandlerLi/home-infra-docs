@@ -25,6 +25,8 @@ Vaultwarden logs in **only through Authelia** (`SSO_ENABLED`,
   (two-factor), PKCE, and refresh tokens so the apps keep their session.
   `julian_only` matters here: the Stalwart `admin` identity shares
   Julian's email address and must not be able to sign in or sign up.
+  (Since ADR 0042's amendment the policy is `vault_users`, group `vault`;
+  the same reason makes every Authelia user's email unique.)
 - The first SSO login creates the account. Password signups are off for
   good, and SSO signups close when `initial_signup` is flipped, together
   with opening the client API as ADR 0028 describes.
