@@ -2,7 +2,7 @@
 
 - Status: Accepted (2026-12-03, with the write amendment); Vikunja
   amendment 2026-12-04 Proposed; property search amendment 2026-12-06
-  Proposed
+  Proposed; task digest amendment 2026-12-08 Proposed
 - Date: 2026-12-02
 - Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
   #263), refusal tests passed from the phone; first job (weekly review,
@@ -417,3 +417,52 @@ scope; Julian decides on every listing himself.
   in the Stalwart runbook.
 - The AI agent boundary in `security-invariants` gains this job's egress
   to Stalwart.
+
+## Amendment (2026-12-08): a daily task digest by mail
+
+- Status: Proposed
+- Second network path to Stalwart, submission only. Task: HI-116.
+
+### Context
+
+Julian wants the day's open tasks in his mailbox each morning, next to the
+property digest. Vikunja's own reminder mails were considered: they list
+only tasks whose due date has already passed, so a task due later today
+and a task with only a start date never appear, and Vikunja would need
+mail credentials and egress of its own.
+
+### Decision
+
+- **A fourth CronJob in `claude-code`**, `claude-code-tasks`, daily at
+  07:00 Berlin, labelled `app: claude-code-tasks`. One Python container
+  (stdlib only), **no Claude**: no inference token, no vault, no
+  Nextcloud password, no MCP.
+- **Its own Vikunja API token** (`vikunja_token_tasks`): `tasks.read_all`
+  and `projects.read_all` over the REST API, no MCP access, no write or
+  delete scope. It lists open tasks that are overdue, due today or whose
+  start date has come.
+- **Dedicated Stalwart account `tasks`** (`tasks@jkandler.de`), used only
+  to submit the digest on 465 to a fixed recipient (`tasks_recipient`,
+  Secrets Manager), also when nothing is due. Its mailbox is never read.
+- **NetworkPolicy**: a separate policy for `app: claude-code-tasks` allows
+  DNS, Vikunja on 3456 and `stalwart-smtp` in `apps` on 465 only; no
+  internet, no IMAP, no Nextcloud. Vikunja's policy admits the Pod.
+
+### Threat review (additions)
+
+| Threat | Bound |
+| --- | --- |
+| Task text in a mail | The digest carries task titles, projects and labels to Julian's own mailbox through Stalwart and SES, as any mail of his does. No model reads the text, so no prompt injection. |
+| The Vikunja token leaks | Read only, tasks and project names; no delete or write scope, expires after 90 days. |
+| The app password leaks | It sits only in this Pod and can send as `tasks@jkandler.de`; the mailbox is empty. Revoked in Stalwart, rotated in Secrets Manager. |
+| Second network path to Stalwart | Only 465, and only from this Pod, which runs a fixed script. The property search job stays the only one on 993. |
+| Mail volume | One mail a day to one recipient. |
+
+### Consequences
+
+- One more app password and one more 90-day token to rotate
+  (`secrets-manager` rotation schedule, `rotate-vikunja-api-token.sh tasks`).
+- Julian creates the `tasks` account and app password once through
+  Stalwart's management API (secrets-manager runbook `k3s-apps/claude-code.md`).
+- The AI agent boundary in `security-invariants` names this job as a
+  second, submission-only path to Stalwart.
