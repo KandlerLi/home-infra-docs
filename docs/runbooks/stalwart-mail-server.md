@@ -225,6 +225,12 @@ Its own password lives only in Julian's password manager, same as
   (`k3s-apps#82`). Receiving and sending from a client confirmed
   2026-10-11. Under SSO nobody can log into `/account`, so creating an
   app password means switching the directory to internal briefly.
+- **Stillpost signs in over JMAP with an Authelia token**, no app
+  password: Authelia's public OIDC client `stillpost` (`k3s-apps#325`,
+  PKCE, loopback redirect, explicit consent, 30-day refresh token).
+  In Stillpost: server `stalwart.jkandler.de`, issuer
+  `https://auth.jkandler.de`, client ID `stillpost`. Authelia accepts
+  the loopback redirect on any port. Sign-in confirmed 2026-12-08.
 - **No backup MX.** A homeserver outage delays inbound mail (senders
   retry for days) but doesn't lose it; short-retry automated senders
   could still be missed. Deliberately not built yet -- see chat/decision
