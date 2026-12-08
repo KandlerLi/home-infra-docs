@@ -1,8 +1,7 @@
 # ADR 0038: Claude Code on k3s: scheduled vault jobs and Remote Control from the phone
 
-- Status: Accepted (2026-12-03, with the write amendment); Vikunja
-  amendment 2026-12-04 Proposed; property search amendment 2026-12-06
-  Proposed; task digest amendment 2026-12-08 Proposed
+- Status: Accepted (2026-12-03, with the write amendment); Vikunja,
+  property search and task digest amendments Accepted 2026-12-08
 - Date: 2026-12-02
 - Deployment status: Remote Control live since 2026-12-03 (k3s-apps#261,
   #263), refusal tests passed from the phone; first job (weekly review,
@@ -281,7 +280,7 @@ those paths have to be protected on the client side.
 
 ## Amendment (2026-12-04): Vikunja tasks through Vikunja's own MCP server
 
-- Status: Proposed
+- Status: Accepted (2026-12-08)
 - First MCP server for the agent (the "MCP servers" extension above), and
   a first tool outside the vault. Vikunja itself: ADR 0039.
 
@@ -349,7 +348,7 @@ without a tighter boundary.
 
 ## Amendment (2026-12-06): a daily property search job with mail in and out
 
-- Status: Proposed
+- Status: Accepted (2026-12-08)
 - First job that reads text written by strangers, and first network path
   to Stalwart. Task: HI-101.
 
@@ -420,7 +419,7 @@ scope; Julian decides on every listing himself.
 
 ## Amendment (2026-12-08): a daily task digest by mail
 
-- Status: Proposed
+- Status: Accepted (2026-12-08)
 - Second network path to Stalwart, submission only. Task: HI-116.
 
 ### Context
