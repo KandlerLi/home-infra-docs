@@ -15,6 +15,7 @@
 
 ## C4 architecture
 
+- [Architecture at a glance](architecture/current/at-a-glance.md) — one-page diagram for newcomers
 - [Architecture overview](architecture/overview.md) — prose summary
 - [Architecture index and notation](architecture/README.md) — all C4 views
 
