@@ -5,6 +5,9 @@ hierarchical views rather than one all-purpose diagram.
 
 ## Views
 
+Start with [Architecture at a glance](current/at-a-glance.md): one page with
+the whole setup and its key ideas, for readers new to it.
+
 All views are current as of 2026-10-11. For the maintained prose summary see
 [`overview.md`](overview.md).
 

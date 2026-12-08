@@ -24,6 +24,7 @@ diagrams.
 - [Documentation index](docs/README.md)
 - [Current state](docs/current-state.md)
 - [History](docs/history.md) (build and migration record)
+- [Architecture at a glance](docs/architecture/current/at-a-glance.md) (one-page diagram)
 - [Architecture overview](docs/architecture/overview.md)
 - [C4 architecture index](docs/architecture/README.md)
 - [Repositories](docs/repositories.md)
