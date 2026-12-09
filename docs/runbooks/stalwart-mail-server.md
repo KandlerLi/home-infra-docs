@@ -208,15 +208,6 @@ a debug Pod mounting the same PVC) -- not yet exercised or documented
 in detail; treat as an unverified last resort. Keeping at least one
 valid, saved API key at all times avoids ever reaching this.
 
-### Authelia's `admin` identity
-A second, separate Authelia user (`modules/authelia`'s
-`authelia_stalwart_admin_password_hash`), purely so Stalwart's own
-`admin` account has *an* Authelia identity to match against once SSO
-is active -- it doesn't currently grant it into `/admin` (see above),
-only into anything else gated the same way `julian`'s identity is.
-Its own password lives only in Julian's password manager, same as
-`julian`'s.
-
 ## Known limits / not yet done
 
 - **Mail clients use IMAP (993) and submission (465)** with an app

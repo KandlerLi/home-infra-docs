@@ -52,7 +52,7 @@ user. `home.jkandler.de`, the landing page, lists every app.
 | A new user reaches an app outside their groups | Forward-auth and the OIDC client both deny: `default_policy: deny`, and every rule and client names a subject. |
 | A rule added later without `subject` | Admits every user again. Reviewed in the PR; the security invariants name this rule. |
 | A client spoofs `Remote-Groups` to see more tiles | Traefik overwrites the header with Authelia's answer; and a tile is only a link, the app itself still asks Authelia. |
-| `admins` membership too broad | `admins` gets Grafana Admin and every app; only `julian` is in it (the Stalwart `admin` identity is disabled). |
+| `admins` membership too broad | `admins` gets Grafana Admin and every app; only `julian` is in it (the Stalwart `admin` identity was removed on 2026-12-09, HI-6). |
 
 ## Consequences
 
