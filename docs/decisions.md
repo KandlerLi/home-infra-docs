@@ -1320,3 +1320,18 @@ nothing in Git said which package versions belonged on the hosts
 - **Trade-off:** apt depends on snapshot.debian.org during rollouts (not
   for security updates). It is known to be slow at times. If it is down,
   a rollout fails at the upgrade step, and the hosts stay as they were.
+
+## Minecraft admin
+
+Admin commands (difficulty, game mode, teleport, game rules) run in-game:
+`OPS` in `k3s-apps`' `argocd/minecraft/deployment.yaml` makes `kandiman`
+operator. RCON stays Pod-internal (ADR 0036); `rcon-cli` through
+`kubectl exec` is the console fallback.
+
+More worlds come from the Multiverse-Core plugin (`/mv create`, `/mv tp`),
+not from switching `LEVEL` and restarting: the worlds stay side by side in
+`/data`, so the nightly backup covers them all. Unlike Geyser and Floodgate
+it is pinned to one release, as nothing forces it to track the latest, and
+Renovate doesn't follow the URL: bump it by hand with a Paper version
+bump. Worlds not in use are set not to autoload, for the i7-2600's
+single-core speed.
