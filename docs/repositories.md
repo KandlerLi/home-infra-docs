@@ -64,7 +64,7 @@ since 2026-11-26).
 ### `monitoring` role
 
 Covers ADR 0017's four scope areas: host health (node_exporter), container
-health (cAdvisor — read-only `docker.sock`), service
+health (cAdvisor — read-only `docker.sock`; retired 2026-12-12, ADR 0035), service
 reachability and certificate/DNS expiry in one tool (blackbox_exporter's
 HTTPS probe module reports both), all scraped by Prometheus (TSDB on the
 root disk, not the HDD, retention capped at 30 days/2 GB given only 23 GiB
