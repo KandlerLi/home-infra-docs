@@ -24,17 +24,17 @@ on a single fact.
 `site.yml` roles, in order: `base`, `unattended_upgrades`, `storage`,
 `authelia_backup`, `stalwart_backup`, `vaultwarden_backup`, `vikunja_backup`, `tickbook_backup`,
 `paperless_storage`, `nextcloud_storage`, `nfs_server`, `docker`,
-`nextcloud_aio` (parked), `monitoring`, `blocky_ipv6_relay`. The `*_backup`,
+`monitoring`, `blocky_ipv6_relay`. The `*_backup`,
 `paperless_storage` and `nextcloud_storage` roles only keep host prerequisites
 (service accounts, NFS-exported directories) for workloads that run in
 k3s.
 
 ### Running on the host (checked 2026-10-11)
 
-- **Nextcloud AIO, parked** (ADR 0033): Nextcloud moved to k3s on
-  2026-11-21. The mastercontainer and every AIO container are stopped
-  (`nextcloud_aio_parked`, no restart); volumes, configuration and the
-  Borg repository stay for a rollback until AIO is removed.
+- **Nextcloud AIO, stopped leftovers** (ADR 0033): Nextcloud moved to k3s
+  on 2026-11-21. Ansible stopped managing AIO on 2026-12-12
+  (KandlerLi/home-infra#207). Its stopped containers, Docker volumes and the
+  Borg repository stay on the host until a separate decision to delete them.
 - **restic for Nextcloud's files** (`nextcloud_storage` role): systemd
   timer at 03:45 UTC as `www-data`, backing up `/mnt/black-hdd/nextcloud`
   and the database dumps into `/mnt/red-hdd/nextcloud-restic`.
