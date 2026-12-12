@@ -184,8 +184,9 @@ Then remove the silence.
 
 ## Rollback
 
-Possible until AIO is removed (migration step 5). AIO's database was
-never written to.
+Possible as long as AIO's containers and volumes exist. AIO's database was
+never written to. Since 2026-12-12 the `nextcloud_aio` role is gone: revert
+KandlerLi/home-infra#207 first, so that step 3 below has something to revert.
 
 1. 💻 `kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ maintenance:mode --on`
 2. Revert the `k3s-apps` cutover PR: the route goes back to AIO's

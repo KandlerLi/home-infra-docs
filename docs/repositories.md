@@ -31,7 +31,7 @@ local-apply control-plane roots, and the homeserver/k3s workloads.
 Repository: [`home-infra`](https://github.com/KandlerLi/home-infra)
 
 Owns Ansible inventory, roles, playbooks, tests, encrypted variables,
-Nextcloud AIO master configuration, Traefik, storage, Docker,
+Traefik, storage, Docker,
 libvirt, the GitHub runner VM, and a Traefik router that redirects the bare `jkandler.de` apex to
 `https://www.jkandler.de/` (`shared_ingress_apex_redirect_enabled`, ADR
 0016's Update section — no DNS/AWS change, deployed and live), and (ADR
@@ -64,8 +64,7 @@ since 2026-11-26).
 ### `monitoring` role
 
 Covers ADR 0017's four scope areas: host health (node_exporter), container
-health (cAdvisor — read-only `docker.sock`, precedented by
-`nextcloud_aio`'s own master container already doing exactly that), service
+health (cAdvisor — read-only `docker.sock`), service
 reachability and certificate/DNS expiry in one tool (blackbox_exporter's
 HTTPS probe module reports both), all scraped by Prometheus (TSDB on the
 root disk, not the HDD, retention capped at 30 days/2 GB given only 23 GiB
@@ -159,7 +158,6 @@ scripts/sync_github_runner_repositories.py
 tests/test_sync_github_runner_repositories.py
 ansible/playbooks/site.yml
 ansible/playbooks/k3s.yml
-ansible/roles/nextcloud_aio/
 ansible/roles/k3s_ingress_forward/
 ```
 
