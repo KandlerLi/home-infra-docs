@@ -37,8 +37,8 @@ df -h / /mnt/black-hdd /mnt/red-hdd
 ```
 
 Nextcloud runs in k3s since 2026-11-21 (ADR 0033); `occ` is
-`kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ …`. AIO's stopped
-containers and volumes are still on the host, no longer managed by Ansible.
+`kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ …`. AIO was
+deleted from the host on 2026-12-12.
 
 For "the homeserver died" use the `investigate-homeserver-outage` skill
 and [`runbooks/homeserver-silent-freeze.md`](runbooks/homeserver-silent-freeze.md).
