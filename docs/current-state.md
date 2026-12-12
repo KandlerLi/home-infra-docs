@@ -35,8 +35,7 @@ k3s.
   timer at 03:45 UTC as `www-data`, backing up `/mnt/black-hdd/nextcloud`
   and the database dumps into `/mnt/red-hdd/nextcloud-restic`.
 - **Monitoring agents** (Docker, `network_mode: host`): node_exporter
-  (also on `192.168.101.1:9100` for k3s' Prometheus), cAdvisor (`8081`)
-  and Alloy, which ships the host journal to k3s' Loki. Prometheus,
+  (also on `192.168.101.1:9100` for k3s' Prometheus) and Alloy, which ships the host journal to k3s' Loki. Prometheus,
   blackbox_exporter and Loki moved to k3s (ADR 0035, home-infra#192);
   their old data under `/var/lib/monitoring` stays for a rollback until
   ADR 0035's last step.
