@@ -1,8 +1,8 @@
 # Runbook: Operate Nextcloud AIO
 
 **Historical since 2026-11-21.** Nextcloud runs in k3s (ADR 0033). The
-`nextcloud_aio` role was removed on 2026-12-12 (KandlerLi/home-infra#207);
-only AIO's stopped containers, volumes and Borg repository are left. Cutover and
+`nextcloud_aio` role was removed on 2026-12-12 (KandlerLi/home-infra#207),
+and AIO's containers, volumes and Borg repository were deleted the same day. Cutover and
 rollback: [migrate-nextcloud-to-k3s.md](migrate-nextcloud-to-k3s.md).
 Restores: [verify-backups.md](verify-backups.md).
 

@@ -38,9 +38,8 @@ PASS/FAIL line per check:
 | `tickbook` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one user |
 | `nextcloud-db` | the newest Nextcloud `pg_dump` exists and `pg_restore` can list its tables |
 | `nextcloud-restic` | the restic repository opens with its password file, the newest snapshot is under 26 h old and covers `/mnt/black-hdd/nextcloud`, and the newest dump restored out of it is readable |
-| `borg` | the passphrase opens AIO's Borg repository and a file comes back intact from the newest archive (skipped once the repository is gone) |
 
-Secrets (Borg passphrase, Authelia key, sudo password) go to the homeserver
+Secrets (Authelia key, sudo password) go to the homeserver
 on stdin only. Run the drill after any change to a backup job, after a key
 rotation, and before risky hardware work (the SSD migration in the task
 list, a disk swap).
@@ -50,9 +49,6 @@ list, a disk swap).
 - restic (Nextcloud since ADR 0033): `restic_password` in Secrets Manager
   (`home-infra/nextcloud-backup`); on the host as
   `/etc/nextcloud-restic/password` (`www-data`, `0400`). Without it the
-  repository is unrestorable.
-- Borg (Nextcloud AIO, until AIO is removed): `pass` entry `nc/backup` (verified by the drill on
-  2026-10-26). AIO shows the passphrase only once at setup; without it the
   repository is unrestorable.
 - Authelia: `authelia_storage_encryption_key` in Secrets Manager
   (`home-infra/authelia`). A backup is encrypted with the key that was live
@@ -89,21 +85,6 @@ cutover used the same mechanism with AIO's dump, rehearsed on 2026-11-21:
    `config/` (as uid 33, mode `0640`).
 5. `occ maintenance:mode --off`, `occ files:scan --all`, then log in and
    open a representative file.
-
-## Restore: Nextcloud AIO (Borg), until AIO is removed
-
-Into a fresh AIO instance (e.g. after a rebuild where `/mnt/black-hdd` was
-lost). AIO's own restore flow does the work:
-
-1. Bring up the mastercontainer (`site.yml`), open
-   `https://192.168.178.100:8080` and choose to **restore a former AIO
-   instance from backup**.
-2. Backup location: `/mnt/red-hdd` (AIO appends `borg`; the repository is
-   `/mnt/red-hdd/borg`). Passphrase: `pass show nc/backup`.
-3. Pick the archive (newest unless the newest is the broken state) and let
-   AIO restore. It restores the data, database and AIO configuration.
-4. Check: log in, open a representative file, check the AIO interface
-   shows all containers healthy.
 
 ## Restore: Authelia (TOTP, WebAuthn, consent)
 

@@ -184,23 +184,10 @@ Then remove the silence.
 
 ## Rollback
 
-Possible as long as AIO's containers and volumes exist. AIO's database was
-never written to. Since 2026-12-12 the `nextcloud_aio` role is gone: revert
-KandlerLi/home-infra#207 first, so that step 3 below has something to revert.
-
-1. 💻 `kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ maintenance:mode --on`
-2. Revert the `k3s-apps` cutover PR: the route goes back to AIO's
-   Apache, the Pod back to the test hostname and directory.
-3. Revert the `home-infra` park PR and roll it out: the master runs again.
-4. Parking on 2026-11-21 left `nextcloud-aio-nextcloud` recreated
-   without AIO's volumes (fixed in `home-infra` since). Remove that
-   container and its two empty anonymous volumes first, so AIO creates
-   it again from its own configuration:
-   🖥️ `docker rm -v nextcloud-aio-nextcloud`
-5. In AIO's interface (port 8080) start the containers.
-6. 💻 `ssh julian@192.168.178.100 docker exec -u www-data nextcloud-aio-nextcloud php occ maintenance:mode --off`
-7. Files written while k3s served them are on disk, but AIO's database
-   doesn't know them: `occ files:scan --all` in AIO.
+No longer possible: AIO's containers, volumes and Borg repository were
+deleted on 2026-12-12, after the restore drill passed for the dump and
+restic snapshot. Recovery now means restoring from those
+([verify-backups.md](verify-backups.md)).
 
 ## Afterwards (migration steps 4 and 5)
 

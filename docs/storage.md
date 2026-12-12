@@ -14,7 +14,6 @@ status: [`current-state.md`](current-state.md).
 /mnt/red-hdd           ext4, 1.8 TB, backups only   root:root 0755
 ├── nextcloud-restic/  restic repository of Nextcloud's files (www-data)
 ├── nextcloud-backup/  Nextcloud pg_dump + config.php CronJob output; NFS to k3s
-├── borg/              Nextcloud AIO Borg repository, kept until AIO is removed
 ├── authelia-backup/   Authelia CronJob output; NFS to k3s
 ├── paperless-export/  Paperless document_exporter output; NFS to k3s
 ├── stalwart-backup/   Stalwart CronJob tarballs; NFS to k3s
@@ -36,8 +35,7 @@ The tree shows managed paths only. Live data on `black-hdd`, backups on
   during unrelated work: Nextcloud's root storage id contains the path
   `/mnt/ncdata` it is mounted at. A full Nextcloud restore needs the data
   directory (restic) and the database dump plus `config.php`
-  (`nextcloud-backup`, also inside restic). AIO's Docker volumes stay
-  untouched until AIO's removal is decided.
+  (`nextcloud-backup`, also inside restic).
 - Never delete an unidentified directory or Docker volume as routine
   cleanup; prove what owns it first.
 - NFS exports go to one client IP each, with `root_squash` (the
@@ -49,7 +47,7 @@ The tree shows managed paths only. Live data on `black-hdd`, backups on
   workload's uid/gid (both Postgres 70, Nextcloud 33), since a
   Pod under PodSecurity `restricted` can't chown its own volume.
 - `downloads/` is visible in Nextcloud as an external storage, but it is
-  not part of the Nextcloud Borg backup and has no backup of its own
+  not part of Nextcloud's restic backup and has no backup of its own
   (deliberately: large, re-downloadable).
 - The k3s VM disks on the system SSD are not backed up; anything stateful
   in k3s that matters gets a backup to `red-hdd` (see `current-state.md`).

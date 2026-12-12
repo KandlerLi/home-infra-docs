@@ -10,7 +10,7 @@ need Julian's review; prefer read-only checks first.
 | --- | --- |
 | [Move to the 256 GB SSD](migrate-to-ssd.md) | Clone the system disk, grow root, move the k3s VM disks off the HDD (#40) |
 | [Rebuild the homeserver](rebuild-homeserver.md) | Disaster recovery (outline; restore steps in Verify and restore backups) |
-| [Move Nextcloud from AIO to k3s](migrate-nextcloud-to-k3s.md) | The ADR 0033 cutover: maintenance window, restore, rollback |
+| [Move Nextcloud from AIO to k3s](migrate-nextcloud-to-k3s.md) | The ADR 0033 cutover (done 2026-11-21): maintenance window, restore |
 | [Stalwart mail server](stalwart-mail-server.md) | Any Stalwart setting, app passwords, SSO/admin access |
 | [Rotate secrets](rotate-secrets.md) | Rotating or adding a Secrets Manager value |
 | [Rotate the k3s server token](rotate-k3s-server-token.md) | A copy of the server token may have left `k3s-node-1` |
@@ -36,7 +36,7 @@ describe no longer exist. Each file says where the thing lives now.
 - [GitHub runner VM](github-runner.md): runners are in k3s since
   2026-08-31, ARC scale sets in [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) since 2026-11-01
 - [Operate Nextcloud AIO](nextcloud-aio.md): Nextcloud runs in k3s since
-  2026-11-21 (ADR 0033); the AIO role was removed 2026-12-12
+  2026-11-21 (ADR 0033); AIO was deleted 2026-12-12
 - [Enable the Sankey exporter](enable-sankey-export.md): moved to
   [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) (2026-09-07), retired there 2026-12-05 (tickbook replaces it). The home-agent, Open WebUI and
   Nextcloud-tools runbooks were deleted when those apps were retired
