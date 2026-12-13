@@ -151,7 +151,8 @@ rejected or successful login as it happens.
 ## Consequences
 
 - A second public, unauthenticated-at-the-edge service besides mail.
-  Its attack surface is the Paper server and two plugins; a compromise is
+  Its attack surface is the Paper server and its plugins (Geyser, Floodgate;
+  Multiverse-Core since 2026-12-12, decisions.md "Minecraft admin"); a compromise is
   contained to the Pod (rootless, no service account token, egress only to
   public HTTPS).
 - The homeserver's public IP becomes visible to everyone who plays, and

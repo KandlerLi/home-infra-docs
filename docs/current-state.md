@@ -289,7 +289,8 @@ login only) use dynamic local-path claims.
   ClusterIP; NetworkPolicy in from Traefik and Nextcloud, out to DNS and
   Traefik only.
 - **Minecraft** (ADR 0036): Paper with Geyser and Floodgate, so Java
-  and Bedrock players share one world; public as `minecraft.jkandler.de`
+  and Bedrock players share one world, and Multiverse-Core for more worlds;
+  `kandiman` is operator (decisions.md, "Minecraft admin"); public as `minecraft.jkandler.de`
   on 25565/tcp and 19132/udp+tcp (NetherNet signaling), no Authelia in front: `online-mode` plus an enforced
   whitelist. Rootless as 980:975 on its own node `k3s-node-3`; NetworkPolicy in on the game ports only,
   out to DNS and public HTTPS only. Rejected logins and joins alert via
