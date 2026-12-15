@@ -1,6 +1,6 @@
 # ADR 0030: Credentials that can't live in Secrets Manager go into `pass` or onto paper
 
-- Status: Accepted
+- Status: Accepted; amended 2026-12-15 (offline media passphrase also in `pass`)
 - Date: 2026-11-11
 - Deployment status: in use; catalog and rotation entries merged in
   `secrets-manager#48`; first offline medium created and restore-tested
@@ -55,3 +55,18 @@ rotated only on suspicion or device change. A yearly
   all paper copies and memory of the GPG passphrase is not.
 - Values from `pass` are read one entry at a time and piped, never
   printed, the same rule as for Secrets Manager.
+
+## Amendment (2026-12-15): the offline media's passphrase also in `pass`
+
+The LUKS passphrase of the offline media gets a copy in `pass`, so it can
+be looked up on the running laptop when a medium is refreshed. It is
+typed rarely and is the one most easily forgotten.
+
+- **Paper stays mandatory.** With only a medium left, the copy is locked
+  inside that medium, so it is no recovery path.
+- **Little is exposed.** Reading the entry takes an unlocked `pass`, and
+  the media hold that same store, the GPG key (still behind its
+  passphrase) and `~/.ssh`.
+- **Nothing else moves.** The GPG passphrase can never be in `pass`, which
+  it opens. The laptop's disk and login passphrases and the password
+  manager's master password stay in memory and on paper only.
