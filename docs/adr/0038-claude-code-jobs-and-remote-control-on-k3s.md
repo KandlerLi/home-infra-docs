@@ -386,8 +386,8 @@ scope; Julian decides on every listing himself.
      not extract itself, strips URLs from reasons, builds the links as
      `https://www.immobilienscout24.de/expose/<id>` and submits one mail
      over port 465 to a fixed recipient, also when nothing matched. Only
-     after a successful send it moves the processed mails to a folder, so
-     a failed run retries them the next morning.
+     after a successful send it deletes the processed mails (moved to a
+     folder until 2026-12-16), so a failed run retries them the next morning.
 - **Criteria and recipient are private**: they live in Secrets Manager
   (`k3s-apps/claude-code`, keys `immo_criteria` and `immo_recipient`),
   not in the public repo. The prompt in the repo is generic.
