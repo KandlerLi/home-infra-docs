@@ -122,8 +122,8 @@ possible from the home network, behind Authelia with a second factor.
   stage 0b), so an unexpected change on `main` or an unexpected sync is
   visible at once.
 - **Source:** its AppProject allows only `k3s-bootstrap` at `main`.
-  `main` keeps branch protection and the required `trivy-config` and
-  `rollout-ack` checks.
+  `main` keeps branch protection and the required `trivy-config` check
+  (`rollout-ack` too until 2026-12-16; it only confirmed intent).
 - **No commit-signature check:** without a hardware key, a signing key
   would sit on the same laptop as the GitHub session. The sync gate
   above is the control instead (2026-11-27).
