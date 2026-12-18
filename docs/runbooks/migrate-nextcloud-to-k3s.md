@@ -29,7 +29,7 @@ All of these are done and checked a day ahead:
    💻
    ```bash
    ssh julian@192.168.178.100 docker exec -u www-data nextcloud-aio-nextcloud php occ status | grep versionstring
-   grep -o 'nextcloud:[0-9.]*-apache' /home/julian/projects/infra/k3s-apps/argocd/nextcloud/deployment.yaml
+   grep -o 'nextcloud:[0-9.]*-apache' argocd/nextcloud/deployment.yaml   # in KandlerLi/k3s-apps
    ```
 
    If AIO is ahead, bump the image in `k3s-apps` first (same patch
@@ -88,7 +88,7 @@ Mark the `home-infra` "Park Nextcloud AIO" PR ready, merge it, then:
 
 💻
 ```bash
-cd /home/julian/projects/infra/home-infra
+# in KandlerLi/home-infra
 git checkout main && git pull --ff-only
 scripts/update.sh apply
 ```
@@ -116,7 +116,7 @@ kubectl -n apps exec deploy/nextcloud -c nextcloud -- ls /mnt/ncdata
 
 💻
 ```bash
-cd /home/julian/projects/infra/k3s-apps
+# in KandlerLi/k3s-apps
 git checkout main && git pull --ff-only
 # A finished Job of the same name would make apply a no-op ("unchanged"): delete it first.
 kubectl -n apps delete job nextcloud-restore-aio --ignore-not-found
