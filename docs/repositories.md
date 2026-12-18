@@ -390,13 +390,6 @@ committed default (this repo is public); it's threaded through
 `repo-infra`'s `config.yml`, same pattern as `ROUTE53_ZONE_ID` for
 `dyndns`/`website`.
 
-Originally placed under `bootstrap/`, moved to `infra/` on 2026-08-23
-after the user asked why — `bootstrap/` is specifically for
-control-plane/state Terraform roots (`terraform-state`, `repo-infra`);
-a budget alert doesn't manage Terraform state or identities, it's a
-standing piece of AWS infrastructure like `dyndns`/`website`, just
-without a deploy step beyond the one resource.
-
 CI runs on GitHub-hosted runners since 2026-11-26. On the self-hosted
 runner, its setup surfaced a real gap: the fine-grained GitHub PAT
 then used for self-hosted-runner registration (`github_runner_github_token`)
