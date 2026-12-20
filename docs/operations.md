@@ -94,6 +94,36 @@ as a command-line argument. Commands and rotation steps:
 [`runbooks/rotate-secrets.md`](runbooks/rotate-secrets.md) and
 [`secrets-manager`](https://github.com/KandlerLi/secrets-manager)'s `rotation-schedule.md`.
 
+## AWS root access
+
+Root has two MFA devices, an authenticator app and a security key; either
+one signs in. If one is lost, sign in with the other ("Try another MFA
+method"), remove the lost device on the Security credentials page and
+register its replacement.
+
+If both are lost
+([AWS's procedure](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html)),
+you need the root password, the account's mailbox and its primary contact
+phone:
+
+1. Sign in to the console as root with email and password. On the MFA page
+   choose "Troubleshoot MFA", then "Sign in using alternative factors".
+2. "Send verification email", and follow the link in the mail.
+3. "Call me now", and type the six digits from the page into the phone.
+4. Remove the lost devices and register new ones. If one may have been
+   stolen, change the root password too.
+
+Without the mailbox or the phone number, only
+[AWS Support](https://support.aws.amazon.com/#/contacts/aws-mfa-support)
+can help. A lost phone usually takes the number with it, so get the
+replacement SIM first. Email and phone number were checked on 2026-12-20;
+the mailbox does not depend on this AWS account. Sign-in with the security
+key was tested the same day, the recovery without any MFA device was not.
+
+The IAM user `julian` has only the authenticator app: root removes and
+reassigns its MFA device under IAM → Users → `julian` → Security
+credentials.
+
 ## Plain reboot
 
 `sudo reboot` on the homeserver takes the k3s VMs down with it. Expect
