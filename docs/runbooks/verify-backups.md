@@ -5,9 +5,10 @@ Every backup lives on `/mnt/red-hdd` on the homeserver (`current-state.md`,
 backups are restorable without touching production, and the **restore**
 procedures per backup for when they are needed.
 
-Status: the drill passed on 2026-11-21 for all eight checks, including
-`nextcloud-db` and `nextcloud-restic` on their first run (restic's first
-full snapshot of the live data directory, before the cutover). The restore
+Status: the drill passed on 2026-11-21 for all eight checks it had then,
+including `nextcloud-db` and `nextcloud-restic` on their first run (restic's
+first full snapshot of the live data directory, before the cutover). On
+2026-12-20 it was rewritten to run without Docker (HI-4). The restore
 procedures below have **not** been exercised end to end; each one restores
 into production, so read it fully before starting. Vaultwarden's backup
 has also been restored into a scratch instance and logged in to
@@ -19,7 +20,6 @@ Run from the laptop, in [`home-infra`](https://github.com/KandlerLi/home-infra) 
 password):
 
 ```bash
-aws login    # optional: without it the Authelia key check is skipped
 scripts/verify-backups.sh
 ```
 
@@ -30,19 +30,32 @@ PASS/FAIL line per check:
 | Check | Proves |
 | --- | --- |
 | `authelia` | the newest backup decompresses to a sound SQLite database |
-| `authelia-key` | the **current** storage encryption key decrypts it |
 | `paperless` | every exported original exists and matches the checksum in `manifest.json` |
 | `stalwart` | the newest tarball extracts and holds RocksDB's `CURRENT` and the generated config |
 | `vaultwarden` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one user |
 | `vikunja` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one task |
 | `tickbook` | the newest snapshot passes `PRAGMA integrity_check` and holds at least one user |
-| `nextcloud-db` | the newest Nextcloud `pg_dump` exists and `pg_restore` can list its tables |
-| `nextcloud-restic` | the restic repository opens with its password file, the newest snapshot is under 26 h old and covers `/mnt/black-hdd/nextcloud`, and the newest dump restored out of it is readable |
+| `nextcloud-db` | the newest Nextcloud `pg_dump` exists and `pg_restore` reads it to the end |
+| `nextcloud-restic` | the restic repository opens with its password file, the newest snapshot is under 26 h old and covers `/mnt/black-hdd/nextcloud`, and `pg_restore` reads the newest dump restored out of it to the end |
 
-Secrets (Authelia key, sudo password) go to the homeserver
-on stdin only. Run the drill after any change to a backup job, after a key
-rotation, and before risky hardware work (the SSD migration in the task
-list, a disk swap).
+The sudo password goes to the homeserver on stdin only. `restic` and
+`pg_restore` come from `home-infra`'s `nextcloud_storage` role. Run the drill
+after any change to a backup job and before risky hardware work (the SSD
+migration in the task list, a disk swap).
+
+**Authelia's storage key** is checked every night instead of by the drill:
+the `authelia-backup` CronJob (`k3s-apps`,
+`argocd/authelia/backup-cronjob.yaml`) writes the backup, then its
+`key-check` container proves that the **current** key decrypts it. If it
+doesn't, the Job fails and `CronJobRunNotSucceeded` fires; the backup itself
+is already written. Run it by hand after a key rotation and read the result:
+
+```bash
+job="authelia-backup-manual-$(date +%s)"
+kubectl -n auth create job --from=cronjob/authelia-backup "$job"
+kubectl -n auth wait --for=condition=complete "job/$job" --timeout=240s
+kubectl -n auth logs "job/$job" -c key-check
+```
 
 **Where the keys are:**
 
