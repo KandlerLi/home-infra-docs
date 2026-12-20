@@ -323,7 +323,7 @@ login only) use dynamic local-path claims.
 | --- | --- | --- |
 | Nextcloud database + `config.php` | k3s CronJob 03:30 UTC, `pg_dump` over NFS, 14-day retention | `/mnt/red-hdd/nextcloud-backup` |
 | Nextcloud files (+ the dumps) | restic on the host, 03:45 UTC, 7 daily / 4 weekly / 6 monthly | `/mnt/red-hdd/nextcloud-restic` |
-| Authelia (TOTP/WebAuthn, sessions) | k3s CronJob over NFS, 14-day retention | `/mnt/red-hdd/authelia-backup` |
+| Authelia (TOTP/WebAuthn, sessions) | k3s CronJob 03:45 UTC over NFS, then a check that the current storage key decrypts it, 14-day retention | `/mnt/red-hdd/authelia-backup` |
 | Paperless | nightly `document_exporter` CronJob over NFS | `/mnt/red-hdd/paperless-export` |
 | Stalwart mail | none outside the k3s VM | — |
 | Vaultwarden (database only) | k3s CronJob 04:15, online SQLite snapshot over NFS, 14-day retention | `/mnt/red-hdd/vaultwarden-backup` |
