@@ -56,14 +56,35 @@ k3s.
 (`Before=libvirt-guests.service` drop-in), so `k3s-node-1` unmounts its
 NFS volumes cleanly instead of hanging until SIGKILL.
 
-### Firmware quirks (known, accepted; seen 2026-10-31)
+### Firmware settings and quirks
 
-- **A DisplayPort monitor hangs POST**: fans and LED come on, but no
-  picture and no boot until the monitor is unplugged. Plugged in after
-  Linux is up, it works. So there is no F2 setup or F12 boot menu with
-  it attached: boot headless and choose a one-off boot device with
-  `efibootmgr` ([SSD move runbook](runbooks/migrate-to-ssd.md), Phase 1).
-  Not pursued: a DVI cable, a BIOS update, another monitor.
+BIOS R1.21.0 (Aptio, board D3062-A1). Entered with F2 and a DVI monitor;
+nothing in code manages or checks these settings, so compare them by hand
+after a battery change or a reset to defaults (checked 2026-12-20):
+
+| Menu | Setting | Value | Why |
+| --- | --- | --- | --- |
+| Boot | POST Errors | Disabled (was Enabled) | A POST error must not wait for a key press on a host without a keyboard |
+| Boot | Boot Option #1 | `debian` | |
+| Power | Power Failure Recovery | Always On (was Always Off) | Starts by itself after a power cut (not tested yet) |
+| Advanced → CPU | Intel Virtualization Technology, VT-d | Enabled | The k3s VMs need VT-x |
+| Advanced → SATA | SATA Mode | IDE Mode | As found; AHCI not tried |
+
+- **An empty CMOS battery halts POST** with "CMOS Battery Bad! Press <F2>
+  to enter setup or any other key to continue" (seen 2026-12-20, battery
+  replaced the same day). Without a monitor the host just looks dead. Very
+  likely the cause of the halts on 2026-11-21 as well; not proven until a
+  reboot after several days of uptime has gone through. If it halts again:
+  attach a DVI monitor and read the message, then press a key.
+- **A DisplayPort monitor hangs POST** (seen 2026-10-31): fans and LED come
+  on, but no picture and no boot until the monitor is unplugged. Plugged in
+  after Linux is up, it works. Over DVI, POST and the F2 setup show up
+  normally (2026-12-20). Without a DVI monitor, boot headless and choose a
+  one-off boot device with `efibootmgr`
+  ([SSD move runbook](runbooks/migrate-to-ssd.md), Phase 1).
+- **`Failed to open \EFI\debian\ - Not Found`** shows up before GRUB and can
+  be ignored: it comes from shim, the boot entry is correct and the system
+  boots normally (checked 2026-12-20).
 - **Wake-on-LAN powers the host back on** about 40–50 s after a
   `poweroff` (onboard NIC `enp0s25` armed for wake; likely the FRITZ!Box
   waking it for its port forwards). Kept on deliberately for remote
