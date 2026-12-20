@@ -146,4 +146,6 @@ Copy [`home-infra/scripts/shutdown-homeserver-for-maintenance.sh`](https://githu
 to the host, run it with `sudo bash … --check`, then without `--check`, and
 type `POWER OFF` when asked. It shuts down both k3s VMs (Nextcloud with
 them), checks the disks and failed units, syncs and powers off. It does not take a backup.
+The host should power on as soon as the plug is back in (Power Failure Recovery,
+[firmware settings](current-state.md#firmware-settings-and-quirks); not tested yet).
 After boot the VMs start by themselves; then run the public checks above.
