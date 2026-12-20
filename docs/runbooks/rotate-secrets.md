@@ -148,12 +148,11 @@ a real, if temporary, outage for that service.
 ## Category D: personal login credentials (Julian's own)
 
 - **`authelia_admin_password_hash`** (`home-infra/authelia`) -- your
-  real Authelia login. Generate a new hash with `docker run --rm
-  authelia/authelia:4.39.22 authelia crypto hash generate argon2
-  --password '<new-password>'`, `put-secret-value`, `terraform apply`.
-  Update your own password manager entry *before* applying, not after
-  -- there's no way to look the plaintext back up once only the hash
-  exists.
+  real Authelia login. Procedure:
+  [Regain access to Authelia, part B](authelia-break-glass.md#b-forgotten-password).
+  Update your own password manager entry *before* writing the hash, not
+  after -- there's no way to look the plaintext back up once only the
+  hash exists.
 - ~~`shared_ingress_auth_password` + `shared_ingress_auth_password_hash`~~
   -- **retired 2026-09-11**, not just this entry gone stale. This was
   Traefik's dormant Basic Auth fallback; once `authelia-forward-auth`
