@@ -66,16 +66,17 @@ after a battery change or a reset to defaults (checked 2026-12-20):
 | --- | --- | --- | --- |
 | Boot | POST Errors | Disabled (was Enabled) | A POST error must not wait for a key press on a host without a keyboard |
 | Boot | Boot Option #1 | `debian` | |
-| Power | Power Failure Recovery | Always On (was Always Off) | Starts by itself after a power cut (not tested yet) |
+| Power | Power Failure Recovery | Always On (was Always Off) | Starts by itself after a power cut (tested 2026-12-20) |
 | Advanced → CPU | Intel Virtualization Technology, VT-d | Enabled | The k3s VMs need VT-x |
 | Advanced → SATA | SATA Mode | IDE Mode | As found; AHCI not tried |
 
 - **An empty CMOS battery halts POST** with "CMOS Battery Bad! Press <F2>
   to enter setup or any other key to continue" (seen 2026-12-20, battery
   replaced the same day). Without a monitor the host just looks dead. Very
-  likely the cause of the halts on 2026-11-21 as well; not proven until a
-  reboot after several days of uptime has gone through. If it halts again:
-  attach a DVI monitor and read the message, then press a key.
+  likely the cause of the halts on 2026-11-21 as well: with the new battery
+  and POST Errors disabled, a reboot after almost 8 days of uptime and
+  without a keyboard went through (2026-12-29). If it halts again: attach a
+  DVI monitor and read the message, then press a key.
 - **A DisplayPort monitor hangs POST** (seen 2026-10-31): fans and LED come
   on, but no picture and no boot until the monitor is unplugged. Plugged in
   after Linux is up, it works. Over DVI, POST and the F2 setup show up
@@ -334,7 +335,7 @@ login only) use dynamic local-path claims.
 
 Backup age is alerted on via `backup-freshness` + Prometheus. Restorability
 is checked by `home-infra`'s `scripts/verify-backups.sh` (all checks passed
-2026-10-26; `runbooks/verify-backups.md`). Everything is on the same
+2026-12-20; `runbooks/verify-backups.md`). Everything is on the same
 homeserver; there is no off-site copy.
 
 ## Monitoring and alerting

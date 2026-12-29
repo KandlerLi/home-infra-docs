@@ -8,7 +8,8 @@ procedures per backup for when they are needed.
 Status: the drill passed on 2026-11-21 for all eight checks it had then,
 including `nextcloud-db` and `nextcloud-restic` on their first run (restic's
 first full snapshot of the live data directory, before the cutover). On
-2026-12-20 it was rewritten to run without Docker (HI-4). The restore
+2026-12-20 it was rewritten to run without Docker (HI-4) and passed again
+the same day. The restore
 procedures below have **not** been exercised end to end; each one restores
 into production, so read it fully before starting. Vaultwarden's backup
 has also been restored into a scratch instance and logged in to
