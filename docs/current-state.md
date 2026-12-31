@@ -171,7 +171,8 @@ while Blocky is down, but the FRITZ!Box can stay on the fallback
 afterwards and bypass Blocky (it did after the 2026-11-21 outage, until
 2026-11-27). `BlockyQueryLogStale` fires then. The first thing to try
 is re-saving the DNSv4 setting (not confirmed to help: in 2026-11 it
-switched back without a recorded re-save).
+switched back without a recorded re-save; after the homeserver reboot on
+2026-12-31 it did so by itself within 35 minutes).
 Blocky's `customDNS` answers LAN-only names (today `argo-platform.jkandler.de`).
 The FRITZ!Box's DNS rebind protection has a host exception for that name
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
