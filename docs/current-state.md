@@ -179,10 +179,11 @@ The FRITZ!Box's DNS rebind protection has a host exception for `argo-platform.jk
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
 Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
-### Robot vacuum proxy (ADR 0043, step 1)
+### Robot vacuum proxy (ADR 0043, step 2)
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
-`robot-proxy` on k3s, which changes nothing yet and only learns the command key.
+`robot-proxy` on k3s. It relays everything, changes only the push-server lookup
+and logs the codes of the commands it sees. It sends no commands of its own yet.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
@@ -191,9 +192,11 @@ Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 - Traefik's TCP routes admit only LAN clients. The robot (fixed IP
   `192.168.178.24`) gets the Let's Encrypt certificate for `jkandler.de`, which is
   now Traefik's default certificate. Other LAN clients' TLS is passed on untouched.
-- The push channel, which carries the commands, still goes straight to the vendor.
-- The key is only in the proxy's memory: after a proxy restart it is missing
-  until the robot is restarted (seen 2026-12-31).
+- The push channel, which carries the commands, is plain TCP on 443. The lookup
+  answer sends the robot to `203.0.113.10`, Traefik passes the channel on, and the
+  proxy connects to the vendor's server.
+- The command key and the push servers are on the volume `robot-proxy-data`
+  (not backed up: a robot restart renews the key).
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
   the two `customDNS` entries.
 - Known problem: from a laptop on the 5 GHz WLAN, connections to `203.0.113.10`
