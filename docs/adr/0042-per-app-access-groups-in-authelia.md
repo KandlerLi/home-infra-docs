@@ -77,7 +77,8 @@ document.
 - **`admins` is operations only:** Grafana, Headlamp, Stalwart admin.
 - **Every app with a person's own data takes its own group, which never
   admits `admins`:** `mail`, `nextcloud`, `office` (Euro-Office),
-  `paperless`, `tasks` (Vikunja), `tickbook`, `vault` (Vaultwarden). The
+  `paperless`, `tasks` (Vikunja), `tickbook`, `vault` (Vaultwarden), and
+  since ADR 0043 `robot` (the robot vacuum's control page). The
   forward-auth rule and the OIDC policy (`mail_users`, `nextcloud_users`,
   `paperless_users`, `tasks_users`, `vault_users`) name the same group.
   `julian` holds all of them explicitly.

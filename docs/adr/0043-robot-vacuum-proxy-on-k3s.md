@@ -9,7 +9,7 @@
   [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358)), with the two
   amendments below. Step 3: the robot accepts our own commands (tested
   2026-12-31, [`k3s-apps#361`](https://github.com/KandlerLi/k3s-apps/pull/361));
-  the page is not built yet.
+  the page is in [`k3s-apps#362`](https://github.com/KandlerLi/k3s-apps/pull/362).
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -159,10 +159,16 @@ command after 65 ms.
 - **An acknowledgement doesn't mean the command is carried out.** The robot also
   acknowledged a wrong code, and the right code with `data` as an object instead of
   text, and did nothing.
-- After the addon is reloaded, it needs one command from the vendor app before it
-  can send its own, because it continues the cloud's sequence number. The page must
-  not depend on that.
+- The cloud's sequence numbers follow the clock, 2^21 per millisecond (measured in a
+  capture). The proxy computes its own the same way, so it needs no command from the
+  vendor app first.
 - Open: whether the robot accepts a made-up `cleanid` for a start.
+
+**The page (step 3):** `robot-proxy` serves it itself, on a container port that only
+Traefik reaches. The addon answers every request there; none is forwarded. A command
+needs the browser's `Sec-Fetch-Site: same-origin`, so another website can't make a
+signed-in browser send one. The page shows the state the robot reports to the cloud,
+because an acknowledgement proves nothing.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
