@@ -193,11 +193,12 @@ Live since 2026-12-31. The robot vacuum's cloud traffic passes through
   now Traefik's default certificate. Other LAN clients' TLS is passed on untouched.
 - The push channel, which carries the commands, still goes straight to the vendor.
 - The key is only in the proxy's memory: after a proxy restart it is missing
-  until the robot registers again.
+  until the robot is restarted (seen 2026-12-31).
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
   the two `customDNS` entries.
-- Known problem: from a laptop on the WLAN, connections to `203.0.113.10` mostly hang
-  (asymmetric path, see the ADR).
+- Known problem: from a laptop on the 5 GHz WLAN, connections to `203.0.113.10`
+  hang, cause unknown. The homeserver's answers must not be sent back through
+  the FRITZ!Box: that took the robot offline (see the ADR).
 
 ## k3s cluster
 

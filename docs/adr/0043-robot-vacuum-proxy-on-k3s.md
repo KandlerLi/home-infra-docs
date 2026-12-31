@@ -122,8 +122,9 @@ that step only.
 3. **Local commands and the page.** Proves that the robot accepts a command
    that did not come from the cloud, and measures how fast it reacts.
 
-Still open after step 1: whether the robot registers again without a restart.
-Until then a restarted proxy has no key. If the robot does not, the key moves from an `emptyDir` to a small volume, so that
+Seen after step 1: when the proxy was replaced during a homeserver reboot, the
+robot came back by itself but did not register through the new proxy, which so
+had no key until the robot was restarted. Before step 3 the key moves from an `emptyDir` to a small volume, so that
 replacing the Pod doesn't require restarting the robot.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
@@ -158,11 +159,15 @@ is not routed. LAN clients reach the same Traefik under one more address.
 
 **Proven the same day:** the restarted robot connects to the reserved address.
 
-**Known problem:** the path is asymmetric. Requests pass the FRITZ!Box, but
-the homeserver answers LAN clients directly. From a laptop on the WLAN nearly
-every connection hung: the answer arrived, but nothing the laptop sent after
-it reached Traefik. The robot has not been affected so far. A likely fix, not
-built, is to send the answers back through the FRITZ!Box too.
+**Known problem, cause unknown:** from a laptop on the 5 GHz WLAN connections to
+`203.0.113.10` hang. The answer to the first packet arrives, but nothing the
+laptop sends after it reaches Traefik. The robot is not affected.
+
+**Tried and removed:** requests pass the FRITZ!Box, but the homeserver answers
+LAN clients directly. Sending the answers back through the FRITZ!Box too
+([`home-infra#232`](https://github.com/KandlerLi/home-infra/pull/232)) did not
+help the laptop, and the restarted robot stayed offline. It registered four
+seconds after this was switched off. So the answers must keep going directly.
 
 ## Amendment 2026-12-31: a publicly trusted certificate for the robot
 
