@@ -109,11 +109,12 @@ Each step is its own PR, and a failed step ends the project at the cost of
 that step only.
 
 1. **Pass through and observe.** Proxy, routes and DNS entries; nothing is
-   changed on the way. Proves that the registration delivers the key, that
-   the vendor app still works on the LAN, and shows which message codes
-   the app uses for start, stop and dock.
+   changed on the way, and the push channel still bypasses the proxy.
+   Proves that the registration delivers the key and that the vendor app
+   still works on the LAN.
 2. **Take over the push channel.** Proves that the robot follows the
-   changed push-server answer and still obeys the app.
+   changed push-server answer and still obeys the app, and shows which
+   message codes the app uses for start, stop and dock.
 3. **Local commands and the page.** Proves that the robot accepts a command
    that did not come from the cloud, and measures how fast it reacts.
 
