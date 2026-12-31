@@ -169,10 +169,31 @@ afterwards and bypass Blocky (it did after the 2026-11-21 outage, until
 2026-11-27). `BlockyQueryLogStale` fires then. The first thing to try
 is re-saving the DNSv4 setting (not confirmed to help: in 2026-11 it
 switched back without a recorded re-save).
-Blocky's `customDNS` answers LAN-only names (today `argo-platform.jkandler.de`).
-The FRITZ!Box's DNS rebind protection has a host exception for that name
+Blocky's `customDNS` answers `argo-platform.jkandler.de` (LAN only) and the
+robot vacuum's two cloud names (next section).
+The FRITZ!Box's DNS rebind protection has a host exception for `argo-platform.jkandler.de`
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
 Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
+
+### Robot vacuum proxy (ADR 0043, step 1)
+
+Live since 2026-12-31. The robot vacuum's cloud traffic passes through
+`robot-proxy` on k3s, which changes nothing yet and only learns the command key.
+
+- Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
+  documentation address. A static route in the FRITZ!Box (set by hand) sends
+  `203.0.113.0/24` to the homeserver, and `k3s_ingress_forward` DNATs its TCP
+  443 to Traefik.
+- Traefik's TCP routes admit only LAN clients. The robot (fixed IP
+  `192.168.178.24`) gets the Let's Encrypt certificate for `jkandler.de`, which is
+  now Traefik's default certificate. Other LAN clients' TLS is passed on untouched.
+- The push channel, which carries the commands, still goes straight to the vendor.
+- The key is only in the proxy's memory: after a proxy restart it is missing
+  until the robot registers again.
+- While Traefik or the proxy is down, the robot is offline. Rollback: remove
+  the two `customDNS` entries.
+- Known problem: from a laptop on the WLAN, connections to `203.0.113.10` mostly hang
+  (asymmetric path, see the ADR).
 
 ## k3s cluster
 
