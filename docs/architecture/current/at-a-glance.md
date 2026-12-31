@@ -21,7 +21,7 @@ flowchart LR
     subgraph homeserver["homeserver<br/>[Deployment Node: Debian 13, i7-2600, 32 GiB]"]
         dnat["DNAT relay<br/>[Infrastructure Node: iptables]<br/>Only way into the cluster network"]
         hostsvc["Host services<br/>[Container: Docker + systemd]<br/>Metrics/log agents, NFS server, restic, ntfy-relay"]
-        disks[("black-hdd: live data<br/>red-hdd: backups<br/>[Data store: ext4 over NFS]")]
+        disks[("black-hdd: live data<br/>red-hdd: backups<br/>[Data store: ext4 on LUKS, over NFS]")]
 
         subgraph vms["k3s cluster: three libvirt VMs on a private network"]
             subgraph node1["k3s-node-1: control plane and apps"]
@@ -91,6 +91,7 @@ flowchart LR
 | Everything as code | Ansible configures the host and VMs, Terraform the AWS and GitHub side, Argo CD syncs every app from Git. Nothing is applied by hand in the cluster. | [Automation](component-home-infra.md), [repositories](../../repositories.md) |
 | No secrets in Git | Secrets live in AWS Secrets Manager; External Secrets turns them into Kubernetes Secrets. CI reaches AWS through short-lived GitHub OIDC roles. | [Security and secrets](../../security-and-secrets.md), [repo-infra](repo-infra.md) |
 | Data on disks, backups on another disk | Live data on `black-hdd`, nightly backups on `red-hdd`, with freshness alerts and a restore check. There is no off-site copy yet. | [Storage](../../storage.md) |
+| Data disks encrypted | Both HDDs are encrypted and open at boot only while the Raspberry Pi in the home network answers. A passphrase per disk is the way in without it. | [Encrypted HDDs](../../runbooks/encrypted-hdds.md) |
 | Watched from inside and outside | Prometheus, Loki and Alertmanager alert by push notification and mail; an AWS health check alerts when the server is unreachable from the internet. | [Operations](../../operations.md) |
 
 ## Legend

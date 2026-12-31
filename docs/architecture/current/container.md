@@ -35,8 +35,8 @@ flowchart TB
         prometheus["Prometheus + exporters<br/>[Container: Docker]<br/>Metrics and probes"]
         loki[("Loki + Alloy<br/>[Container: Docker]<br/>Host journal and Pod logs")]
         ntfy["ntfy-relay<br/>[Container: systemd]<br/>Alertmanager to ntfy"]
-        black[("black-hdd<br/>[Data store: ext4 + NFS exports]<br/>Live data")]
-        red[("red-hdd<br/>[Data store]<br/>Backups")]
+        black[("black-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Live data")]
+        red[("red-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Backups")]
     end
 
     julian -->|"HTTPS"| traefik

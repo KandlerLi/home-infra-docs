@@ -12,6 +12,7 @@ need Julian's review; prefer read-only checks first.
 | [Rebuild the homeserver](rebuild-homeserver.md) | Disaster recovery (outline; restore steps in Verify and restore backups) |
 | [Move Nextcloud from AIO to k3s](migrate-nextcloud-to-k3s.md) | The ADR 0033 cutover (done 2026-11-21): maintenance window, restore |
 | [Stalwart mail server](stalwart-mail-server.md) | Any Stalwart setting, app passwords, SSO/admin access |
+| [Encrypted HDDs](encrypted-hdds.md) | A disk stays locked after a boot; replacing Tang, a LUKS header or a disk |
 | [Rotate secrets](rotate-secrets.md) | Rotating or adding a Secrets Manager value |
 | [Rotate the k3s server token](rotate-k3s-server-token.md) | A copy of the server token may have left `k3s-node-1` |
 | [Regain access to Authelia](authelia-break-glass.md) | Lost phone, lost security key or forgotten Authelia password |

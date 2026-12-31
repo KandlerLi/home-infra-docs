@@ -26,8 +26,13 @@ status: [`current-state.md`](current-state.md).
 The tree shows managed paths only. Live data on `black-hdd`, backups on
 `red-hdd`: keep it that way when placing anything new.
 
+Both HDDs are ext4 inside a LUKS2 container, opened at boot through Tang:
+[Encrypted HDDs](runbooks/encrypted-hdds.md).
+
 ## Rules
 
+- NFS needs both HDDs. Unmounting one stops NFS for all apps, so treat it as
+  downtime ([runbook](runbooks/encrypted-hdds.md#only-one-disk-is-available)).
 - The `storage` role mounts both disks by UUID and sets only the mount
   point's own owner and mode. Automation never changes ownership or
   permissions recursively below either mount.

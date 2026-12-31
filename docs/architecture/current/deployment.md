@@ -2,7 +2,7 @@
 
 - **C4 type:** Deployment
 - **Scope:** Production, physical and network placement
-- **Status:** Current as of 2026-12-04
+- **Status:** Current as of 2026-12-04; disk encryption 2026-12-31
 
 ```mermaid
 flowchart TB
@@ -11,12 +11,14 @@ flowchart TB
     subgraph lan["Home LAN 192.168.178.0/24"]
         fritz["FRITZ!Box<br/>[Deployment Node: router]<br/>NAT, port forwards, WireGuard VPN"]
 
+        rasp["rasp 192.168.178.110<br/>[Deployment Node: Raspberry Pi]<br/>Tang, answers the homeserver only"]
+
         subgraph homeserver["homeserver 192.168.178.100<br/>[Deployment Node: Debian 13, i7-2600, 32 GiB]"]
             docker["Docker<br/>[Deployment Node]<br/>node_exporter, Alloy"]
             systemd["systemd<br/>[Deployment Node]<br/>ntfy-relay, blocky-ipv6-relay"]
             dnat["iptables DNAT<br/>[Infrastructure Node: k3s_ingress_forward]<br/>80, 443, 53, 25, 465, 993 to 192.168.101.10"]
             nfs["NFS server<br/>[Infrastructure Node]<br/>Single-client exports, root_squash"]
-            disks[("black-hdd 916 GB live data<br/>red-hdd 1.8 TB backups<br/>[Infrastructure Node]")]
+            disks[("black-hdd 916 GB live data<br/>red-hdd 1.8 TB backups<br/>[Infrastructure Node: LUKS2]")]
 
             subgraph libvirt["libvirt NAT network 192.168.101.0/24, reachable only from the homeserver"]
                 node1["k3s-node-1 192.168.101.10<br/>[Deployment Node: VM, 3 vCPU, 10 GiB]<br/>Control plane and all app Pods"]
@@ -37,6 +39,7 @@ flowchart TB
     dnat -->|"Packet-level forward"| node1
     node1 -->|"NFS mounts"| nfs
     nfs --- disks
+    disks -->|"Unlock at boot, HTTP :80"| rasp
     docker --- disks
     node1 -->|"Scrapes 192.168.101.1:9100"| docker
     docker -->|"Journal to Loki :3100"| node1
@@ -47,7 +50,7 @@ flowchart TB
 
     classDef node fill:#f5e6c8,color:#000,stroke:#8a6d3b
     classDef external fill:#666,color:#fff,stroke:#333
-    class fritz,docker,systemd,dnat,nfs,disks,node1,node2 node
+    class fritz,rasp,docker,systemd,dnat,nfs,disks,node1,node2 node
     class internet external
 ```
 

@@ -1335,3 +1335,24 @@ it is pinned to one release, as nothing forces it to track the latest, and
 Renovate doesn't follow the URL: bump it by hand with a Paper version
 bump. Worlds not in use are set not to autoload, for the i7-2600's
 single-core speed.
+
+## HDDs encrypted, unlocked through Tang
+
+Since 2026-12-30 both HDDs are LUKS2 containers, so an HDD that leaves
+the house (theft, a warranty return, disposal) can't be read.
+
+- **Tang on the Raspberry Pi instead of a passphrase at every boot.** The
+  homeserver has no keyboard and has to come back by itself after a power
+  cut or a kernel update. Tang never sees the disk key, and it answers only
+  the homeserver.
+- **A passphrase per disk** as the way in without the Pi. That is why Tang's
+  keys have no backup: a copy would only be one more thing to steal.
+- **`nofail` on the disks.** A locked disk must not keep the host from
+  booting far enough for SSH. In exchange, the services that use the disks
+  require the mounts, so they can't write into an empty mount point.
+- **15 minutes instead of 90 seconds** for the disks to appear, because the
+  Pi may start later than the homeserver after a power cut.
+- **Ansible never formats or binds a disk.** Both stay manual steps, so a
+  wrong variable can't destroy data.
+
+Procedures: [Encrypted HDDs](runbooks/encrypted-hdds.md).
