@@ -2,10 +2,12 @@
 
 - Status: Accepted (2026-12-31)
 - Date: 2026-12-31
-- Deployment status: step 1 live since 2026-12-31
+- Deployment status: steps 1 and 2 live since 2026-12-31
   ([`k3s-apps#350`](https://github.com/KandlerLi/k3s-apps/pull/350),
-  [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355)), with the two
-  amendments below. Steps 2 and 3 are not started.
+  [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355),
+  [`k3s-apps#357`](https://github.com/KandlerLi/k3s-apps/pull/357),
+  [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358)), with the two
+  amendments below. Step 3 is not started.
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -29,8 +31,7 @@ Measured on 2026-12-31:
   implements for the S9, with the same product ID.
 
 From that project's code: the key comes with the robot's registration on
-the API (seen on the S7 in step 1) and changes with every robot restart (not
-yet checked).
+the API and changes with every robot restart (both seen on the S7).
 
 ## Options
 
@@ -124,8 +125,25 @@ that step only.
 
 Seen after step 1: when the proxy was replaced during a homeserver reboot, the
 robot came back by itself but did not register through the new proxy, which so
-had no key until the robot was restarted. Before step 3 the key moves from an `emptyDir` to a small volume, so that
-replacing the Pod doesn't require restarting the robot.
+had no key until the robot was restarted. Since step 2 the key and the push
+servers are kept on a small volume, so replacing the Pod doesn't require
+restarting the robot.
+
+**Result of step 2:** the robot opens its push channel at the proxy and obeyed
+start, stop and dock from the vendor app. The lookup answer lists servers on
+port 443 and others; the proxy uses only those on 443. Commands decrypt to JSON
+with an `infoType`:
+
+| Button | `infoType` | `data` |
+| --- | --- | --- |
+| Start | `21006` | `mode: sweep`, `subMode: smart`, `heartbeatSec: 60` |
+| Stop | `21012` | `cmd: start` |
+| Dock | `21006` | `mode: backcharge`, `subMode: smart`, `heartbeatSec: 60` |
+
+Start and dock follow from the mode names. Stop is inferred from the order of the
+presses: it is the only command between the two besides the app's map polling
+(`21011`). Each command also carries the robot's serial number, a task ID and a
+user session ID; whether the robot checks the last two is open until step 3.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
