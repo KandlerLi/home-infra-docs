@@ -2,14 +2,14 @@
 
 - Status: Accepted (2026-12-31)
 - Date: 2026-12-31
-- Deployment status: steps 1 and 2 live since 2026-12-31
+- Deployment status: all three steps live since 2026-12-31
   ([`k3s-apps#350`](https://github.com/KandlerLi/k3s-apps/pull/350),
   [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355),
   [`k3s-apps#357`](https://github.com/KandlerLi/k3s-apps/pull/357),
-  [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358)), with the two
-  amendments below. Step 3: the robot accepts our own commands (tested
-  2026-12-31, [`k3s-apps#361`](https://github.com/KandlerLi/k3s-apps/pull/361));
-  the page is in [`k3s-apps#362`](https://github.com/KandlerLi/k3s-apps/pull/362).
+  [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358); the page:
+  [`k3s-apps#362`](https://github.com/KandlerLi/k3s-apps/pull/362),
+  [`k3s-apps#364`](https://github.com/KandlerLi/k3s-apps/pull/364)), with the two
+  amendments below.
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -138,16 +138,18 @@ with an `infoType`:
 
 | Meaning | `infoType` | `data` | Sent as |
 | --- | --- | --- | --- |
-| Start | `26100` | `cmd: start`, `cleanid` (28 characters), `mapId: 0`, empty `mapUrl` | object |
+| Clean the whole home | `21005` | `mode: smartClean`, `globalCleanTimes: 1` | JSON as text |
 | Pause, continue | `21017` | `cmd: pause` or `cmd: continue` | JSON as text |
 | Return to dock | `21012` | `cmd: start` | JSON as text |
+| Clean, tied to the previous cleaning | `26100` | `cmd: start`, `cleanid` (serial number, dash, time), `mapId: 0`, empty `mapUrl` | object |
 | State, not a command | `21006` | `mode: sweep`, `pause`, `backcharge`, `charge` or `fullcharge` | JSON as text |
 | The app's map polling | `21011` | position and user ID | JSON as text |
 
 (Corrected the same day: the first version read `21006` as start and dock and
-`21012` as stop, from the order of the log lines.) Dock is proven by our own
-command. Pause and continue follow from their names. Start is inferred: `26100`
-came before every cleaning run, 14 to 39 seconds ahead of the `sweep` state.
+`21012` as stop, from the order of the log lines.) All but the last three rows are
+proven by our own commands. `26100` is what the app sent for some of its starts; the
+one ID checked was minutes old, so it seems to belong to the previous cleaning. The
+robot refused it with a new ID (code `-3`). It isn't used here.
 Each command also carries the robot's serial number, a task ID and a user session
 ID.
 
@@ -162,13 +164,19 @@ command after 65 ms.
 - The cloud's sequence numbers follow the clock, 2^21 per millisecond (measured in a
   capture). The proxy computes its own the same way, so it needs no command from the
   vendor app first.
-- Open: whether the robot accepts a made-up `cleanid` for a start.
+- What counts is the robot's reply, which it sends to the cloud's API: no code or `0`
+  if it does the command, an error code if it refuses.
 
 **The page (step 3):** `robot-proxy` serves it itself, on a container port that only
 Traefik reaches. The addon answers every request there; none is forwarded. A command
 needs the browser's `Sec-Fetch-Site: same-origin`, so another website can't make a
 signed-in browser send one. The page shows the state the robot reports to the cloud,
-because an acknowledgement proves nothing.
+and its refusals, because an acknowledgement proves nothing.
+
+**Result of step 3:** start, pause, continue and return to dock work from the page,
+without the vendor app. The robot acknowledged within 10 to 40 ms and reported the
+new state one to four seconds later. Start always cleans the whole home; single rooms
+stay with the vendor app.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
