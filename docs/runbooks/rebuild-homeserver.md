@@ -12,6 +12,8 @@ restorable on 2026-10-26; Stalwart mail still has no backup outside the VM.
   the only copy of any code).
 - AWS access as the IAM user `julian` (MFA): Ansible and Terraform read
   every secret from Secrets Manager, so this replaces any local key.
+- The Raspberry Pi with Tang, or the passphrases of both HDDs: they are
+  encrypted ([Encrypted HDDs](encrypted-hdds.md)).
 - The disks: `black-hdd` (live data) and `red-hdd` (backups). If
   `black-hdd` is lost, the data comes back from `red-hdd`; if both are
   lost, there is no further copy (no off-site backup, see the private task list).
@@ -32,9 +34,10 @@ restorable on 2026-10-26; Stalwart mail still has no backup outside the VM.
 2. On the laptop: clone [`home-infra`](https://github.com/KandlerLi/home-infra), set up its venv as in its
    [docs](https://github.com/KandlerLi/home-infra/blob/main/docs/README.md) ("Prerequisites"), log in to AWS, check `ansible home_servers -m
    ansible.builtin.ping`.
-3. Apply `site.yml` (`scripts/roll-out.sh`). The `storage` role mounts both
-   disks by UUID; verify with `findmnt /mnt/black-hdd /mnt/red-hdd` and a
-   look at the expected top-level directories (`docs/storage.md`).
+3. Apply `site.yml` (`scripts/roll-out.sh`). The `storage` role opens both
+   disks through Tang (the new system needs the old IP address, Tang answers
+   no other) and mounts them by UUID; verify with
+   `findmnt /mnt/black-hdd`, `findmnt /mnt/red-hdd` and a look at the expected top-level directories (`docs/storage.md`).
 4. Nextcloud runs in k3s (ADR 0033) and comes back with step 6: if
    `black-hdd` survived, its data directory is still there; otherwise
    restore it from restic first. The database and `config.php` come
