@@ -2,7 +2,8 @@
 
 - Status: Accepted (2026-11-29)
 - Date: 2026-11-21
-- Deployment status: not built
+- Deployment status: complete. In k3s since 2026-12-04, host agents as
+  systemd services and Docker off the host since 2026-12-31
 - Amends: [ADR 0019](0019-homeserver-monitoring-alerting.md) (where the stack runs; the alerting design stays)
 - Tracker: home-infra-tracker#75
 
@@ -15,7 +16,7 @@ production platform (Argo CD, ESO, backups, NetworkPolicies), Grafana and
 Alertmanager moved there, and on 2026-11-21 Nextcloud followed
 (ADR 0033); AIO is parked and goes in migration step 5.
 
-What still runs in Docker on the host (2026-11-21):
+What still ran in Docker on the host (2026-11-21):
 
 | Container | Job | Memory |
 |---|---|---|

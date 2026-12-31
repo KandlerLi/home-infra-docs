@@ -25,6 +25,8 @@ flowchart TB
         paperless["Paperless-ngx<br/>[Container]<br/>Document archive with OCR"]
         paperlessdb[("Paperless DB<br/>[Container: PostgreSQL + Redis]")]
         vaultwarden["Vaultwarden<br/>[Container]<br/>Password manager, SQLite"]
+        prometheus["Prometheus + blackbox_exporter<br/>[Container]<br/>Metrics and probes"]
+        loki[("Loki<br/>[Container]<br/>Host journal and Pod logs")]
         alloyk["Alloy<br/>[Container]<br/>Pod logs via the API"]
         claude["Claude Code<br/>[Container]<br/>Remote Control on a synced vault copy"]
         other["Landing page, Headlamp,<br/>Argo CD, tickbook<br/>[Containers]"]
@@ -32,8 +34,7 @@ flowchart TB
     end
 
     subgraph host["Homeserver (Debian)"]
-        prometheus["Prometheus + exporters<br/>[Container: Docker]<br/>Metrics and probes"]
-        loki[("Loki + Alloy<br/>[Container: Docker]<br/>Host journal and Pod logs")]
+        agents["node_exporter, Alloy<br/>[Container: systemd]<br/>Host metrics, host journal"]
         ntfy["ntfy-relay<br/>[Container: systemd]<br/>Alertmanager to ntfy"]
         black[("black-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Live data")]
         red[("red-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Backups")]
@@ -57,6 +58,8 @@ flowchart TB
     grafana -->|"Queries"| prometheus
     grafana -->|"Log queries"| loki
     alloyk -->|"Push"| loki
+    prometheus -->|"Scrapes host metrics"| agents
+    agents -->|"Host journal"| loki
     aio -->|"NFS data directory"| black
     paperless -->|"NFS media"| black
     aio -->|"pg_dump CronJob; restic on the host"| red
@@ -67,7 +70,7 @@ flowchart TB
     classDef datastore fill:#2e8b57,color:#fff,stroke:#1d5c3a
     class julian person
     class ses,anthropic external
-    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,claude,other,aio,prometheus,ntfy container
+    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,claude,other,aio,prometheus,agents,ntfy container
     class blockydb,paperlessdb,loki,black,red datastore
 ```
 

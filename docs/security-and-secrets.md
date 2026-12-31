@@ -97,7 +97,7 @@ pending a separate archive/delete decision for that repository.
 
 Since ADR 0033 Nextcloud runs in `apps` under PodSecurity `restricted`,
 rootless as `www-data` (33); AIO's master container, which needed the
-Docker socket, is stopped (parked until AIO is removed). The public route
+Docker socket, was deleted on 2026-12-12. The public route
 has no forward-auth, like AIO's had: sync clients and apps sign in with
 app passwords, the web login goes only through Authelia (force-SSO). A
 NetworkPolicy admits Traefik, claude-code-remote and the backup Job only;

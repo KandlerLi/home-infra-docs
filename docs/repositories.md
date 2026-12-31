@@ -31,7 +31,7 @@ local-apply control-plane roots, and the homeserver/k3s workloads.
 Repository: [`home-infra`](https://github.com/KandlerLi/home-infra)
 
 Owns Ansible inventory, roles, playbooks, tests, encrypted variables,
-Traefik, storage, Docker,
+storage,
 libvirt, the GitHub runner VM, and a Traefik router that redirects the bare `jkandler.de` apex to
 `https://www.jkandler.de/` (`shared_ingress_apex_redirect_enabled`, ADR
 0016's Update section — no DNS/AWS change, deployed and live), and (ADR

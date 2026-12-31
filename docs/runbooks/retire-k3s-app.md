@@ -58,9 +58,8 @@ created on the host:
   (`occ files_external:delete`). AIO keeps a stored `NEXTCLOUD_MOUNT`
   until the variable overwrites it; `nextcloud_aio` sets it to `""` for
   that reason. Then AIO "Stop containers", "Start containers".
-- **Data**: delete a directory only after `docker inspect` shows no
-  running container bind-mounting it. A missing bind source keeps the
-  container from starting.
+- **Data**: delete a directory only after checking that no NFS export and
+  no running Pod uses it any more.
 - **Host account, old backup tarballs**: `userdel`, `groupdel`, `rm`.
   Look for accounts older roles left too (`getent passwd | grep <app>`).
 - **systemd units and timers** a removed role installed: `disable --now`,

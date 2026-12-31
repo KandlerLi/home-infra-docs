@@ -49,7 +49,7 @@ absorbed this trust path from the retired `aws-account-bootstrap` root on
 
 - configuration: Ansible for the host; Terraform for AWS/DNS; local-only
   Terraform for AWS automation identities
-- runtime: k3s for the apps, Nextcloud included (ADR 0033); Docker on the host for monitoring
+- runtime: k3s for the apps, Nextcloud included (ADR 0033); no containers on the host (ADR 0035)
 - secrets: AWS Secrets Manager for everything (the 2026-09-09
   SOPS-to-Secrets-Manager cutover retired SOPS/GPG entirely)
 - ingress: pinned Traefik `v3.7.1`, host network, file provider, no Docker socket

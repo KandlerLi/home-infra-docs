@@ -807,6 +807,8 @@ upstream issue #3198 lands.
 
 ## Homeserver Docker gets a fixed DNS server instead of waiting for resolv.conf
 
+Obsolete since 2026-12-31: Docker is gone from the homeserver (ADR 0035).
+
 Decided 2026-10-24. After reboots, the Nextcloud AIO containers that
 Docker restores at boot came up with no DNS at all (`DNS resolver has
 no external nameservers`): a container fixes its upstream servers when
@@ -1261,6 +1263,9 @@ repository is public, so GitHub-hosted minutes cost nothing.
   job; a homeserver outage no longer blocks CI except for `stalwart-config`.
 
 ## Docker packages pinned and bumped by Renovate
+
+Obsolete since 2026-12-31: Docker is gone from the homeserver (ADR 0035).
+Alloy is pinned the same way.
 
 Until 2026-12-06 the `docker` role installed Docker's packages with
 `state: present`, so the version on the homeserver was whatever the last
