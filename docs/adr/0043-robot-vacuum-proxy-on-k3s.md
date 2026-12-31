@@ -7,7 +7,9 @@
   [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355),
   [`k3s-apps#357`](https://github.com/KandlerLi/k3s-apps/pull/357),
   [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358)), with the two
-  amendments below. Step 3 is not started.
+  amendments below. Step 3: the robot accepts our own commands (tested
+  2026-12-31, [`k3s-apps#361`](https://github.com/KandlerLi/k3s-apps/pull/361));
+  the page is not built yet.
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -134,16 +136,33 @@ start, stop and dock from the vendor app. The lookup answer lists servers on
 port 443 and others; the proxy uses only those on 443. Commands decrypt to JSON
 with an `infoType`:
 
-| Button | `infoType` | `data` |
-| --- | --- | --- |
-| Start | `21006` | `mode: sweep`, `subMode: smart`, `heartbeatSec: 60` |
-| Stop | `21012` | `cmd: start` |
-| Dock | `21006` | `mode: backcharge`, `subMode: smart`, `heartbeatSec: 60` |
+| Meaning | `infoType` | `data` | Sent as |
+| --- | --- | --- | --- |
+| Start | `26100` | `cmd: start`, `cleanid` (28 characters), `mapId: 0`, empty `mapUrl` | object |
+| Pause, continue | `21017` | `cmd: pause` or `cmd: continue` | JSON as text |
+| Return to dock | `21012` | `cmd: start` | JSON as text |
+| State, not a command | `21006` | `mode: sweep`, `pause`, `backcharge`, `charge` or `fullcharge` | JSON as text |
+| The app's map polling | `21011` | position and user ID | JSON as text |
 
-Start and dock follow from the mode names. Stop is inferred from the order of the
-presses: it is the only command between the two besides the app's map polling
-(`21011`). Each command also carries the robot's serial number, a task ID and a
-user session ID; whether the robot checks the last two is open until step 3.
+(Corrected the same day: the first version read `21006` as start and dock and
+`21012` as stop, from the order of the log lines.) Dock is proven by our own
+command. Pause and continue follow from their names. Start is inferred: `26100`
+came before every cleaning run, 14 to 39 seconds ahead of the `sweep` state.
+Each command also carries the robot's serial number, a task ID and a user session
+ID.
+
+**Result of the command test for step 3:** a single dock command, triggered by a
+signal inside the Pod, sent the paused robot to its dock. It acknowledged the
+command after 65 ms.
+
+- The robot doesn't check the session: the task ID and the session ID were made up.
+- **An acknowledgement doesn't mean the command is carried out.** The robot also
+  acknowledged a wrong code, and the right code with `data` as an object instead of
+  text, and did nothing.
+- After the addon is reloaded, it needs one command from the vendor app before it
+  can send its own, because it continues the cloud's sequence number. The page must
+  not depend on that.
+- Open: whether the robot accepts a made-up `cleanid` for a start.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
