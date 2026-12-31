@@ -1,10 +1,10 @@
 # ADR 0043: Local control of the robot vacuum through a proxy on k3s
 
-- Status: Proposed
+- Status: Accepted (2026-12-31)
 - Date: 2026-12-31
-- Deployment status: not deployed; the TLS test ran on 2026-12-31
-  ([`k3s-apps#348`](https://github.com/KandlerLi/k3s-apps/pull/348), reverted in
-  [`k3s-apps#349`](https://github.com/KandlerLi/k3s-apps/pull/349))
+- Deployment status: proxy and routes live since 2026-12-31
+  ([`k3s-apps#350`](https://github.com/KandlerLi/k3s-apps/pull/350)), but unused:
+  the DNS redirect was reverted the same day, see the amendment below
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -121,3 +121,35 @@ that step only.
 Open until step 1: whether the robot registers again without a restart. If
 it does not, the key moves from an `emptyDir` to a small volume, so that
 replacing the Pod doesn't require restarting the robot.
+
+## Amendment 2026-12-31: a public-looking address for the robot
+
+- Status: Proposed
+- Deployment status: not deployed
+
+Step 1 failed in its first form
+([`k3s-apps#351`](https://github.com/KandlerLi/k3s-apps/pull/351), reverted in
+[`k3s-apps#352`](https://github.com/KandlerLi/k3s-apps/pull/352)). With both names
+on `192.168.178.100`, the restarted robot looked up `q.smart.360.cn` every
+second for over two minutes and never opened a TCP connection. Once the
+lookup returned the vendor's address again, it came online without another
+restart. After such a start it did accept a LAN address for later calls. So
+at startup it waits for an address that is not private.
+
+- **Address:** Blocky maps both names to `203.0.113.10`, from a block that
+  RFC 5737 reserves for documentation. Nobody on the internet owns it.
+- **Route:** a static route in the FRITZ!Box sends `203.0.113.0/24` to the
+  homeserver, `192.168.178.100`. It is set by hand.
+- **Forward:** `home-infra`'s `k3s_ingress_forward` sends TCP 443 for that
+  address on to Traefik, like the homeserver's own 443. Everything else to
+  it is dropped.
+- **Unchanged:** Traefik's routes, the proxy and the client IPs they match.
+- **No longer needed:** the exceptions in the DNS rebind protection, since
+  the answer is not a private address.
+
+**Exposure:** nothing new is reachable from the internet, where the address
+is not routed. LAN clients reach the same Traefik under one more address.
+
+**Not proven:** that the robot accepts a reserved address. If it doesn't,
+the remaining way by DNS is an address that really exists on the internet,
+which would need a new decision.
