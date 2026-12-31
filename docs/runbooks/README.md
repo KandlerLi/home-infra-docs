@@ -35,8 +35,8 @@ need Julian's review; prefer read-only checks first.
 Kept because code comments or ADRs point at them; the setups they
 describe no longer exist. Each file says where the thing lives now.
 
-- [GitHub runner VM](github-runner.md): runners are in k3s since
-  2026-08-31, ARC scale sets in [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) since 2026-11-01
+- [GitHub runner VM](github-runner.md): there are no self-hosted
+  runners since 2026-12-31
 - [Operate Nextcloud AIO](nextcloud-aio.md): Nextcloud runs in k3s since
   2026-11-21 (ADR 0033); AIO was deleted 2026-12-12
 - [Enable the Sankey exporter](enable-sankey-export.md): moved to

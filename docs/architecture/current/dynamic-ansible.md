@@ -8,8 +8,7 @@
 ## CI-applied Terraform repo (e.g. [`dyndns`](https://github.com/KandlerLi/dyndns))
 
 Through `gha-common`'s reusable workflows, on GitHub-hosted runners since
-v2.0.0. Only `stalwart-config` runs the same flow on its self-hosted
-runner in k3s (`k3s-node-2`), which can reach Stalwart's API.
+v2.0.0.
 
 ```mermaid
 sequenceDiagram

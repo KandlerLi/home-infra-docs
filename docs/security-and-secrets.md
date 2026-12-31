@@ -103,45 +103,11 @@ app passwords, the web login goes only through Authelia (force-SSO). A
 NetworkPolicy admits Traefik, claude-code-remote and the backup Job only;
 PostgreSQL and Redis live in the same Pod.
 
-### Self-hosted GitHub Actions runners
+### No self-hosted GitHub Actions runners
 
-**Updated 2026-11-27.** Only repositories whose CI needs the home network
-get a self-hosted runner: today `stalwart-config` (Stalwart's in-cluster
-API). Every other repository's CI, including every Docker build and
-`container:` job, runs on GitHub-hosted runners since `gha-common`
-v2.0.0 (2026-11-26).
-
-The runner runs in k3s ([`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)'s
-`platform/apps/arc/`, synced by the platform Argo CD, ARC since 2026-11-01, [ADR 0027](adr/0027-ci-runners-autoscale-with-arc.md))
-on a dedicated, tainted node (`k3s-node-2`, `ci=github-runner:NoSchedule`).
-ARC creates one Pod per job and deletes it afterwards. The runner Pod is
-`ghcr.io/actions/actions-runner` as uid 1001, without Docker, root or
-hostPath, and `ci` enforces PSA `restricted`; no runner mounts a
-ServiceAccount token. The controller and its listeners (`arc-system`,
-`enforce: restricted`) run on `k3s-node-1`, so nothing on the node that
-runs CI code holds the GitHub App key or the controller's right to create
-Pods in `ci`. A NetworkPolicy isolates every Pod in `ci`: no inbound,
-outbound only DNS and the public internet, plus Stalwart's API for its
-runner.
-
-Until 2026-11-26 every runner Pod had a privileged `docker:dind`
-sidecar, a hostPath Terraform plugin cache and a GHCR pull-through cache,
-and ran for nine repositories. A privileged container can escape to its
-node, which made a CI job a path to that node's root, and the agents
-then held the k3s server token. Both are gone: the runners lost Docker
-and root, and the agents join with their own agent token.
-
-Runners are ephemeral per Pod: every job starts in a fresh Pod with only
-an `emptyDir` work volume, so no job sees another job's checkout or tool
-cache.
-
-Runner registration used a shared, manually-rotated fine-grained PAT
-until 2026-09-16, when it switched to GitHub App installation tokens
-(`kandlerli-home-infra-runner`, `Administration: write`, installed on
-every runner-enabled repository). Since 2026-11-01 the ARC controller
-and listeners use the App (Kubernetes Secret `arc-github-app` in `ci`) to
-get a one-time JIT registration for each runner Pod. The runner Pods
-never see the App key.
+Since 2026-12-31 every repository's CI runs on GitHub-hosted runners, so no
+workflow runs inside the home network. The one repository that needed it,
+`stalwart-config`, is applied locally ([decisions](decisions.md#no-self-hosted-runner)).
 
 ## Public exposure controls
 

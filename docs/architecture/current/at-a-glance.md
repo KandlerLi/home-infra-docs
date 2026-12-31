@@ -32,7 +32,6 @@ flowchart LR
                 platform["Platform<br/>[Containers]<br/>Argo CD, External Secrets, Blocky DNS,<br/>Prometheus, Loki, Grafana, Alertmanager"]
                 claude["Claude Code<br/>[Container]<br/>Remote Control on a vault copy, outbound only"]
             end
-            node2["k3s-node-2<br/>[Deployment Node]<br/>Ephemeral GitHub Actions runner Pods"]
             node3["k3s-node-3<br/>[Deployment Node]<br/>Minecraft server"]
         end
     end
@@ -66,7 +65,6 @@ flowchart LR
     platform -->|"Reads secrets"| sm
     mail -->|"Relays outbound mail"| ses
     traefik -->|"ACME DNS-01"| le
-    node2 -->|"Picks up CI jobs"| github
     github -->|"OIDC: Terraform plan/apply"| awsops
     users -->|"Static website"| website
 
@@ -79,7 +77,7 @@ flowchart LR
     class github,le,r53,sm,ses,website,awsops external
     class traefik,authelia,apps,mail,platform,claude,hostsvc container
     class disks datastore
-    class fritz,dnat,node2,node3 node
+    class fritz,dnat,node3 node
 ```
 
 ## Key ideas

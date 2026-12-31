@@ -21,7 +21,7 @@ flowchart TB
 
             subgraph libvirt["libvirt NAT network 192.168.101.0/24, reachable only from the homeserver"]
                 node1["k3s-node-1 192.168.101.10<br/>[Deployment Node: VM, 3 vCPU, 10 GiB]<br/>Control plane and all app Pods"]
-                node2["k3s-node-2 192.168.101.11<br/>[Deployment Node: VM, 8 GiB, 100 GB]<br/>Tainted: stalwart-config's CI runner Pods only"]
+                node3["k3s-node-3 192.168.101.12<br/>[Deployment Node: VM, 6 GiB, 30 GB]<br/>Tainted: the Minecraft server only"]
             end
         end
     end
@@ -42,13 +42,13 @@ flowchart TB
     node1 -->|"Scrapes 192.168.101.1:9100"| systemd
     systemd -->|"Journal to Loki :3100"| node1
     node1 -->|"192.168.101.1:8095"| systemd
-    node2 -->|"CI jobs: outbound internet only"| internet
+    dnat -->|"Minecraft ports"| node3
     node1 -->|"Secrets, SES relay, DNS-01"| aws
     internet -->|"DNS, website"| aws
 
     classDef node fill:#f5e6c8,color:#000,stroke:#8a6d3b
     classDef external fill:#666,color:#fff,stroke:#333
-    class fritz,rasp,systemd,dnat,nfs,disks,node1,node2 node
+    class fritz,rasp,systemd,dnat,nfs,disks,node1,node3 node
     class internet external
 ```
 

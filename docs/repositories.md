@@ -9,7 +9,7 @@ local-apply control-plane roots, and the homeserver/k3s workloads.
 | --- | --- | --- | --- |
 | [`home-infra`](https://github.com/KandlerLi/home-infra) | workloads | Git, `main`, public, standard branch protection (2026-09-13) | Ansible and homeserver services |
 | [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) | workloads | Git, `main`, aligned with `origin/main` | The k3s cluster's workloads: manifests under `argocd/` for Argo CD, Secrets as ExternalSecrets (ADR 0032); no Terraform since 2026-11-15 |
-| [`stalwart-config`](https://github.com/KandlerLi/stalwart-config) | workloads | Git, `main`, public, standard branch protection (2026-11-14), CI applied on its in-cluster runner | Stalwart's runtime settings through its management API (Terraform, `tahacodes/stalwart`), split out of `k3s-apps` |
+| [`stalwart-config`](https://github.com/KandlerLi/stalwart-config) | workloads | Git, `main`, public, standard branch protection (2026-11-14), applied only locally since 2026-12-31 | Stalwart's runtime settings through its management API (Terraform, `tahacodes/stalwart`), split out of `k3s-apps` |
 | [`tickbook`](https://github.com/KandlerLi/tickbook) | workloads | Git, `main`, public, standard branch protection (2026-12-05), GitHub-hosted CI | Source of the tickbook household-book app (AGPL); CI tests and publishes `ghcr.io/kandlerli/tickbook`, `k3s-apps` runs it |
 | [`dyndns`](https://github.com/KandlerLi/dyndns) | AWS | Git, `main`, aligned with `origin/main` | DNS/AWS workload Terraform and protected CI/CD |
 | [`website`](https://github.com/KandlerLi/website) | AWS | Git, `main`, aligned with `origin/main` | Static personal site (S3 + CloudFront) Terraform and CI/CD, deployed and live, GitHub-hosted CI |
@@ -18,7 +18,7 @@ local-apply control-plane roots, and the homeserver/k3s workloads.
 | [`ses-relay`](https://github.com/KandlerLi/ses-relay) | AWS | Git, `main`, aligned with `origin/main` | SES sending identity (jkandler.de domain + Outlook recipient) relaying homeserver monitoring alert emails, GitHub-hosted CI, applied and live (ADR 0019) |
 | [`terraform-state`](https://github.com/KandlerLi/terraform-state) | control plane | Git, `main`, public, standard branch protection (2026-09-14) | Terraform root managing the central S3 backend bucket and (as of 2026-08-23) the `julian` operator IAM identity — both foundational, root-only, essentially-bootstrap-once resources (ADR 0018) |
 | [`repo-infra`](https://github.com/KandlerLi/repo-infra) | GitHub | Git, `main`, public, standard branch protection (2026-09-15) -- still applied only from a trusted local controller, never via GitHub Actions | Terraform-managed GitHub repository protection and AWS OIDC/IAM deploy identities for `dyndns`/`website`/`aws-budget`/`homeserver-health-check`/`ses-relay`, plus visibility/backup-mirror support for itself and 4 other repos; applied routinely, by `julian` once its scoped policy is live |
-| [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) | control plane | Git, `main`, public, standard branch protection (2026-09-15) -- `platform/` synced by hand by the platform Argo CD (ADR 0037); its Terraform rest applied only locally with the k3s node's own cluster-admin kubeconfig, never via GitHub Actions | The cluster's privileged layer that can't live in [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) itself: namespaces, privilege-defining RBAC, PersistentVolumes, node-exporter, ESO and Reloader, the apps Argo CD's install, the ARC runner (`platform/`); the platform Argo CD and the Secrets and ESO ServiceAccounts (Terraform) |
+| [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) | control plane | Git, `main`, public, standard branch protection (2026-09-15) -- `platform/` synced by hand by the platform Argo CD (ADR 0037); its Terraform rest applied only locally with the k3s node's own cluster-admin kubeconfig, never via GitHub Actions | The cluster's privileged layer that can't live in [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) itself: namespaces, privilege-defining RBAC, PersistentVolumes, node-exporter, ESO and Reloader, the apps Argo CD's install (`platform/`); the platform Argo CD and the Secrets and ESO ServiceAccounts (Terraform) |
 | [`fritzbox`](https://github.com/KandlerLi/fritzbox) | network | Git, `main`, private, no branch protection (free plan, 2026-10-26); applied only from the laptop (no runner can reach the FRITZ!Box) | Terraform root for the FRITZ!Box 7530 AX: IPv4 port forwards, DynDNS client, WLANs, host names, remote access and NAS settings |
 | [`terraform-provider-fritzbox`](https://github.com/KandlerLi/terraform-provider-fritzbox) | network | Git, `main`, public, standard branch protection (2026-10-26); not on the Terraform registry | Terraform provider for FRITZ!Box routers over TR-064, used by `fritzbox` from Terraform's local plugin mirror |
 | [`gha-common`](https://github.com/KandlerLi/gha-common) | GitHub | Git, `main`, public, standard branch protection | Shared reusable GitHub Actions workflows every repo's CI calls |
@@ -56,10 +56,7 @@ runners since 2026-11-26 (self-hosted from 2026-08-23 until then). Deliberately 
 applies anything: `home-infra`'s real target (the physical homeserver)
 has no public API, unlike `dyndns`/`website`'s AWS deploys, so applying
 still always means `ansible-playbook site.yml --ask-become-pass` run by
-a human over the local network, same as always. Its
-`scripts/sync_github_runner_repositories.py` generates the runner
-repository list from `repo-infra`'s `config.yml` (only `stalwart-config`
-since 2026-11-26).
+a human over the local network, same as always.
 
 ### `monitoring` role
 
@@ -146,8 +143,6 @@ Important paths (checked 2026-11-16):
 ```text
 ansible/inventory/home.yml
 ansible/inventory/group_vars/all/main.yml
-scripts/sync_github_runner_repositories.py
-tests/test_sync_github_runner_repositories.py
 ansible/playbooks/site.yml
 ansible/playbooks/k3s.yml
 ansible/roles/k3s_ingress_forward/
@@ -537,19 +532,6 @@ backup remote changes that.
   into `AWS_ACCOUNT_ID`/`AWS_ROLE_ARN`/`AWS_PLAN_ROLE_ARN` Actions
   variables — real Terraform references, not a guessed ARN string or a
   manually-pasted GitHub UI value
-
-A repository entry may also set `runner: true` (`dyndns`, `website`,
-`aws-budget`, and `homeserver-health-check` as of 2026-08-23 — `website`
-switched from GitHub-hosted at the user's explicit request; see ADR
-0016's Update section). This root never reads that key itself — it
-exists purely as a convention consumed by `home-infra`'s
-`scripts/sync_github_runner_repositories.py`, which regenerates that
-repository's `github_runner_github_repositories` Ansible variable.
-Attaching a self-hosted runner is inherently imperative (registration
-token + `config.sh` against the runner VM), which Terraform's GitHub
-provider has no resource for — and the GitHub App the runners register
-through has to be installed on each new `runner: true` repository; it
-doesn't happen automatically just because `config.yml` changed.
 
 Current orientation revision: `09afb3c` (adds the `homeserver-health-check`
 `config.yml`/`aws_policies.tf` entries — Terraform validated, **not yet

@@ -176,15 +176,14 @@ Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
 ## k3s cluster
 
-Three Debian VMs on the homeserver (libvirt, `k3s_node` role), k3s installed
-from a checksum-verified release binary. The agents join with a dedicated
+Two Debian VMs on the homeserver (libvirt, `k3s_node` role), k3s installed
+from a checksum-verified release binary. The agent joins with a dedicated
 agent token, never the server token (2026-11-26; the server token was
 rotated on 2026-11-27, [runbook](runbooks/rotate-k3s-server-token.md)):
 
 | Node | Address | Size | Role |
 | --- | --- | --- | --- |
 | `k3s-node-1` | `192.168.101.10` | 3 vCPU, 14 GiB (back to 10 after the Minecraft move, tracker #78) | control plane, all app workloads except Minecraft |
-| `k3s-node-2` | `192.168.101.11` | 4 vCPU, 8 GiB, 100 GB disk | agent, tainted `ci=github-runner:NoSchedule`; CI runner Pods only |
 | `k3s-node-3` | `192.168.101.12` | 2 vCPU, 6 GiB, 30 GB disk | agent, tainted `workload=minecraft:NoSchedule`; the Minecraft server only (ADR 0036) |
 
 Workloads are declared in Git, never `kubectl apply` by hand:
@@ -201,30 +200,21 @@ Workloads are declared in Git, never `kubectl apply` by hand:
   2026-11-15); Reloader restarts a Pod when its Secret changes. No
   Terraform since 2026-11-15; its CI (incl. claude-code's image build)
   runs on GitHub-hosted runners.
-- **[`stalwart-config`](https://github.com/KandlerLi/stalwart-config)** (CI-applied on merge, on its in-cluster
-  runner): Stalwart's runtime settings through its management API.
+- **[`stalwart-config`](https://github.com/KandlerLi/stalwart-config)** (applied locally
+  with `scripts/roll-out.sh`): Stalwart's runtime settings through its management API.
 - **[`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)**: the cluster's privileged layer, since
   2026-11-28 as GitOps manifests in `platform/`, synced **by hand** by the
   platform Argo CD (ADR 0037, tracker #80): namespaces with their Pod
   Security labels, privilege-defining RBAC (including the apps Argo CD's
   Roles, AppProject and Applications), cluster-scoped PersistentVolumes,
   the privileged node-exporter DaemonSet, the External Secrets Operator
-  and Reloader (one each per app namespace, Roles only), the apps Argo CD's
-  install ([decisions](decisions.md#argo-cd-trial-core-mode-one-app), ADR 0031), and the self-hosted
-  GitHub Actions runner (ARC, [ADR 0027](adr/0027-ci-runners-autoscale-with-arc.md)), only for `stalwart-config`, the
-  one repository whose CI needs the home network; every other repository's
-  CI runs on GitHub-hosted runners ([decisions](decisions.md#ci-on-github-hosted-runners-self-hosted-only-for-the-home-network)).
-  Controller and listener in `arc-system` on `k3s-node-1`; one fresh
-  runner Pod per job in `ci` on `k3s-node-2`, none at idle:
-  `ghcr.io/actions/actions-runner` as uid 1001, no Docker, PSA
-  `restricted`; NetworkPolicy for every Pod in `ci`: no inbound, outbound
-  only DNS and the public internet, plus the Stalwart API for the
-  `stalwart-config` runner. Still a local Terraform apply: the platform
+  and Reloader (one each per app namespace, Roles only), and the apps Argo CD's
+  install ([decisions](decisions.md#argo-cd-trial-core-mode-one-app), ADR 0031).
+  Still a local Terraform apply: the platform
   Argo CD itself (`argocd_platform.tf`: cluster-wide, syncs only
   `k3s-bootstrap`'s `platform/`, never automatically, ntfy push on
   OutOfSync and every sync) and what holds a secret or the AWS account ID:
-  both Argo CDs' OIDC client Secrets, the GitHub App Secret
-  `arc-github-app`, and ESO's ServiceAccounts with their IAM role
+  both Argo CDs' OIDC client Secrets and ESO's ServiceAccounts with their IAM role
   annotation (bound to `terraform-state`'s read-only `k3s-eso-<namespace>`
   roles).
 
@@ -232,8 +222,6 @@ Namespaces (tracker #32), each with its Pod Security Admission level:
 
 | Namespace | PSA `enforce` | Holds |
 | --- | --- | --- |
-| `ci` | restricted (since 2026-11-26) | the GitHub Actions runner Pods |
-| `arc-system` | restricted | the ARC controller and its listeners |
 | `node-exporter` | privileged | node-exporter (host network, PID, filesystem) |
 | `monitoring` | restricted | Prometheus, Loki, blackbox_exporter, speedtest-exporter, Grafana, Alertmanager, kube-state-metrics, Alloy |
 | `auth` | restricted | Authelia |

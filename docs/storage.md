@@ -20,7 +20,7 @@ status: [`current-state.md`](current-state.md).
 ├── vaultwarden-backup/ Vaultwarden CronJob SQLite snapshots; NFS to k3s
 ├── minecraft-backup/  Minecraft world tarballs from the Pod's backup sidecar; NFS to k3s
 └── laptop-restic/     chroot of the SFTP-only laptop-backup account; restic repository in repo/
-/var/lib/libvirt/k3s   qcow2 disks of k3s-node-1 and k3s-node-2 (system SSD)
+/var/lib/libvirt/k3s   qcow2 disks of k3s-node-1 and k3s-node-3 (system SSD)
 ```
 
 The tree shows managed paths only. Live data on `black-hdd`, backups on
