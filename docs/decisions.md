@@ -1228,7 +1228,7 @@ The move to 19 (tracker #79, `k3s-apps#242`–`#244`) works like this:
 
 ## CI on GitHub-hosted runners, self-hosted only for the home network
 
-Decided 2026-11-26 (tracker #82). Root on `k3s-node-2` was cluster-admin:
+The self-hosted part ended on 2026-12-31: see [No self-hosted runner](#no-self-hosted-runner). Decided 2026-11-26 (tracker #82). Root on `k3s-node-2` was cluster-admin:
 a CI job got root on the node through the privileged `dind` sidecar, and
 from there two paths led to the control plane. The agents held the k3s
 server token, and the ARC controller's token (Pod and RBAC rights in a
@@ -1361,3 +1361,22 @@ the house (theft, a warranty return, disposal) can't be read.
   wrong variable can't destroy data.
 
 Procedures: [Encrypted HDDs](runbooks/encrypted-hdds.md).
+
+## No self-hosted runner
+
+Decided 2026-12-31. `stalwart-config` was the last repository with a
+self-hosted runner, because its CI had to reach Stalwart's management API in
+the cluster. It had four commits since it was split out in November and no
+CI run in December. For that the homeserver kept a VM with 8 GiB of memory,
+ARC, a GitHub App and its key, two AWS roles and two NetworkPolicies.
+
+- **`stalwart-config` is applied locally**, like `fritzbox`:
+  `scripts/roll-out.sh` opens a port-forward to Stalwart's private Service
+  and runs Terraform as `julian`. The API got no new route.
+- **Everything behind the runner went:** ARC, the namespaces `ci` and
+  `arc-system`, the GitHub App, its secret, the AWS roles, the script that
+  synced runner repositories, and `k3s-node-2`.
+- **Cost:** a merge in `stalwart-config` changes nothing until someone
+  applies it, and a pull request shows no plan. A future repository whose
+  CI needs the home network has to be applied locally too, or this decision
+  gets revisited.

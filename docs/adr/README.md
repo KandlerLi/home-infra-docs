@@ -36,7 +36,7 @@ Architecture decisions use short Markdown records with one of these states:
 | [0024](0024-wireguard-admin-vpn.md) | Superseded by 0025 | WireGuard on the homeserver for admin access from outside |
 | [0025](0025-fritzbox-wireguard-admin-vpn.md) | Accepted | FRITZ!Box built-in WireGuard for admin access from outside |
 | [0026](0026-qbittorrent-replaces-deluge.md) | Superseded (retired 2026-11-15) | qBittorrent replaces Deluge, so `apps` can enforce PodSecurity `restricted` |
-| [0027](0027-ci-runners-autoscale-with-arc.md) | Accepted | CI runners autoscale with ARC runner scale sets |
+| [0027](0027-ci-runners-autoscale-with-arc.md) | Retired 2026-12-31 | CI runners autoscale with ARC runner scale sets |
 | [0028](0028-vaultwarden-public-without-forward-auth.md) | Accepted | Vaultwarden on k3s, its client API public without Authelia forward-auth |
 | [0029](0029-vaultwarden-login-through-authelia.md) | Accepted | Vaultwarden logs in through Authelia only (SSO), amends 0028 |
 | [0030](0030-credentials-outside-secrets-manager.md) | Accepted | Credentials that can't live in Secrets Manager go into `pass` or onto paper |

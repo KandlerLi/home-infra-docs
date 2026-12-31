@@ -59,14 +59,15 @@ flow.
 
 - **Argo CD-synced** ([`k3s-apps`](https://github.com/KandlerLi/k3s-apps)): merge the PR; Argo CD syncs `main`
   within a few minutes, ESO delivers Secrets from Secrets Manager.
-- **CI-applied repos** (`aws/*`, [`stalwart-config`](https://github.com/KandlerLi/stalwart-config)): merge the PR; CI plans
+- **CI-applied repos** (`aws/*`): merge the PR; CI plans
   on the PR and applies on merge.
 - **Platform Argo CD** ([`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)'s `platform/`, ADR 0037): merge the PR,
   wait for the OutOfSync push, then sync by hand on
   `argo-platform.jkandler.de` (LAN): `platform-root` first, then each changed
   child Application on its own page. Nothing syncs or prunes by itself.
 - **Local Terraform roots** ([`repo-infra`](https://github.com/KandlerLi/repo-infra),
-  [`terraform-state`](https://github.com/KandlerLi/terraform-state), [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)): `git pull` on
+  [`terraform-state`](https://github.com/KandlerLi/terraform-state), [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap),
+  [`stalwart-config`](https://github.com/KandlerLi/stalwart-config)): `git pull` on
   `main` first (an apply from a stale checkout silently applies the old
   config), then `./scripts/roll-out.sh plan` and `apply` in that repo. Any
   unexpected create, replace or destroy is a stop condition.
@@ -128,8 +129,7 @@ credentials.
 
 `sudo reboot` on the homeserver takes the k3s VMs down with it. Expect
 SSH back after several minutes (most of it is the VMs' shutdown), then
-~15 minutes until the public services answer and ~13 until all CI
-runners are online: both VMs cold-start from the black HDD (measured
+~15 minutes until the public services answer: both VMs cold-start from the black HDD (measured
 2026-10-25). Nextcloud comes back with `k3s-node-1`.
 
 The `RebootPending` alert (a kernel update installed over 7 days ago,

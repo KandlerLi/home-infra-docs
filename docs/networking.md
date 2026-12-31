@@ -16,7 +16,7 @@ homeserver 192.168.178.100
    |  iptables DNAT (k3s_ingress_forward): 80, 443, 53, 25, 465, 993
    v
 k3s-node-1 192.168.101.10   (libvirt NAT network 192.168.101.0/24,
-k3s-node-2 192.168.101.11    reachable only from the homeserver)
+k3s-node-3 192.168.101.12    reachable only from the homeserver)
 ```
 
 - The FRITZ!Box's IPv4 port forwards (TCP 25, 80, 443, 465, 993, all to

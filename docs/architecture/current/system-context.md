@@ -23,7 +23,7 @@ flowchart LR
     mailers -->|"SMTP port 25 via port forward"| fritz
     fritz -->|"Forwards 80/443/25/465/993"| home
     fritz -->|"Reports the public IPv4"| aws
-    home -->|"Runs stalwart-config's CI runner; pulls images"| github
+    home -->|"Pulls images"| github
     github -->|"OIDC-authenticated plan/apply"| aws
     home -->|"Reads secrets; relays outbound mail; DNS-01 challenges"| aws
     home -->|"ACME orders"| letsencrypt

@@ -46,8 +46,7 @@ restorable on 2026-10-26; Stalwart mail still has no backup outside the VM.
 5. Apply `k3s.yml` (`scripts/roll-out-k3s.sh`): both k3s VMs, k3s itself.
    The VM disks live on `black-hdd`; if they survived, the cluster comes
    back with its local-path volumes.
-6. Apply [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) locally: PersistentVolumes, RBAC and the
-   CI runners. CI cannot run before this step.
+6. Apply [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap) locally: PersistentVolumes and RBAC.
 7. Re-run the `Apply` workflow of [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) on `main` (workflow
    dispatch) to recreate every workload.
 8. Restore k3s data that lived only in the VMs, if the VM disks were lost
