@@ -2,9 +2,10 @@
 
 - Status: Accepted (2026-12-31)
 - Date: 2026-12-31
-- Deployment status: proxy and routes live since 2026-12-31
-  ([`k3s-apps#350`](https://github.com/KandlerLi/k3s-apps/pull/350)), but unused:
-  the DNS redirect was reverted the same day, see the amendment below
+- Deployment status: step 1 live since 2026-12-31
+  ([`k3s-apps#350`](https://github.com/KandlerLi/k3s-apps/pull/350),
+  [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355)), with the two
+  amendments below. Steps 2 and 3 are not started.
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
 ## Context
@@ -21,12 +22,15 @@ Measured on 2026-12-31:
   encrypted with a key.
 - The robot accepts a certificate that is not the vendor's. After a
   restart, four different API calls went through a test proxy without errors.
+  (Corrected the same day: this does not hold for the first connection after
+  a restart, see the certificate amendment.)
 - The push channel uses the framing that
   [`cavefire/cn360-proxy`](https://github.com/cavefire/cn360-proxy)
   implements for the S9, with the same product ID.
 
-From that project's code, not yet seen on the S7: the key comes with the
-robot's registration on the API and changes with every robot restart.
+From that project's code: the key comes with the robot's registration on
+the API (seen on the S7 in step 1) and changes with every robot restart (not
+yet checked).
 
 ## Options
 
@@ -99,8 +103,8 @@ flowchart LR
   Blocky. If that hits the registration, the proxy has no key and local
   commands fail until the robot registers again. The page shows this
   state. The fallback itself stays on, as decided on 2026-11-29.
-- Two manual FRITZ!Box settings: a fixed IP for the robot, and exceptions
-  for both names in the DNS rebind protection.
+- Two manual FRITZ!Box settings: a fixed IP for the robot, and the static
+  route from the address amendment.
 - A vendor firmware update could start checking certificates and end this.
 
 ## Rollout
@@ -118,14 +122,16 @@ that step only.
 3. **Local commands and the page.** Proves that the robot accepts a command
    that did not come from the cloud, and measures how fast it reacts.
 
-Open until step 1: whether the robot registers again without a restart. If
-it does not, the key moves from an `emptyDir` to a small volume, so that
+Still open after step 1: whether the robot registers again without a restart.
+Until then a restarted proxy has no key. If the robot does not, the key moves from an `emptyDir` to a small volume, so that
 replacing the Pod doesn't require restarting the robot.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
-- Status: Proposed
-- Deployment status: not deployed
+- Status: Accepted
+- Deployment status: live since 2026-12-31
+  ([`home-infra#230`](https://github.com/KandlerLi/home-infra/pull/230), DNS in
+  [`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355))
 
 Step 1 failed in its first form
 ([`k3s-apps#351`](https://github.com/KandlerLi/k3s-apps/pull/351), reverted in
@@ -150,6 +156,41 @@ at startup it waits for an address that is not private.
 **Exposure:** nothing new is reachable from the internet, where the address
 is not routed. LAN clients reach the same Traefik under one more address.
 
-**Not proven:** that the robot accepts a reserved address. If it doesn't,
-the remaining way by DNS is an address that really exists on the internet,
-which would need a new decision.
+**Proven the same day:** the restarted robot connects to the reserved address.
+
+**Known problem:** the path is asymmetric. Requests pass the FRITZ!Box, but
+the homeserver answers LAN clients directly. From a laptop on the WLAN nearly
+every connection hung: the answer arrived, but nothing the laptop sent after
+it reached Traefik. The robot has not been affected so far. A likely fix, not
+built, is to send the answers back through the FRITZ!Box too.
+
+## Amendment 2026-12-31: a publicly trusted certificate for the robot
+
+- Status: Accepted
+- Deployment status: live since 2026-12-31
+  ([`k3s-apps#355`](https://github.com/KandlerLi/k3s-apps/pull/355))
+
+With the address solved, the restarted robot refused the proxy's own
+certificate (`unknown ca`) about once a second and stayed offline. Calls just
+before the restart had still been accepted. The earlier test missed this
+because the first connection after its restart went straight to the vendor.
+
+- **TLS for the robot ends at Traefik**, not at the proxy. Traefik passes the
+  decrypted requests on to the proxy inside the cluster.
+- **Certificate:** Traefik's default certificate is now the Let's Encrypt one
+  for `jkandler.de`, since none can match the vendor's names. The robot
+  trusts it and does not check the name.
+- **Unchanged:** the vendor app's TLS is still passed on without decrypting.
+
+**Exposure:** anyone who connects to port 443 with an unknown name or none now
+sees the `jkandler.de` certificate instead of a self-signed one. The response
+stays 404.
+
+**Result of step 1:** after a restart the robot registered through the proxy,
+the key arrived, and every logged call was answered with 200. Start, stop and
+return to dock worked from the vendor app on the WLAN. The proxy does not log
+the app's traffic, so whether the app itself went through it is not shown.
+
+**New dependency:** if the robot stops trusting Let's Encrypt's chain or
+starts checking the name, it stays offline after its next restart until the
+DNS entries are removed.
