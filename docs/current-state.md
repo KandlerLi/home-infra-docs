@@ -141,6 +141,7 @@ forward-auth sets for backends that treat both spellings alike.
 | `tasks.jkandler.de/api/` | Vikunja API for the phone app (ADR 0039, trial) | none (reviewed exception); login only through Authelia OIDC (`tasks_users`), local login and registration off |
 | `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `group:tasks`, then Vikunja's own OIDC login |
 | `tickbook.jkandler.de/mcp`, `/oauth/register`, `/oauth/token`, `/.well-known/oauth-*` | tickbook's MCP server for AI clients and the OAuth endpoints they get tokens from (ADR 0040) | none (reviewed exception); tickbook's own scoped tokens only, `Remote-User` ignored; tokens only for a code a user approved on `/oauth/authorize`, which stays behind forward-auth |
+| `robot.jkandler.de` | robot vacuum's control page, served by `robot-proxy` (ADR 0043) | forward-auth for `group:robot` |
 | `tickbook.jkandler.de` (rest) | tickbook household book | forward-auth for `group:tickbook`; the app takes the user from the `Remote-User` header |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD
@@ -155,7 +156,8 @@ from the LAN.
 
 - [`dyndns`](https://github.com/KandlerLi/dyndns): the apex `jkandler.de` A record (dynamic, updated from the
   homeserver) and CNAMEs to it for `argo`, `auth`, `docs`, `grafana`,
-  `home`, `k8s`, `mail`, `minecraft`, `nextcloud`, `stalwart`, `tasks`, `vault`, `vpn`.
+  `home`, `k8s`, `mail`, `minecraft`, `nextcloud`, `robot`, `stalwart`, `tasks`,
+  `tickbook`, `vault`, `vpn`.
 - [`website`](https://github.com/KandlerLi/website): `www` alias A/AAAA to CloudFront, the only AAAA record.
 - [`ses-relay`](https://github.com/KandlerLi/ses-relay): MX, SPF (`-all`), DMARC and the SES DKIM records.
 - Public IP values are never recorded in Git.
@@ -179,13 +181,12 @@ The FRITZ!Box's DNS rebind protection has a host exception for `argo-platform.jk
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
 Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
-### Robot vacuum proxy (ADR 0043, step 2, command test passed)
+### Robot vacuum proxy (ADR 0043)
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 `robot-proxy` on k3s. It relays everything, changes only the push-server lookup
-and logs the codes of the commands it sees. The only command of its
-own is a test: a signal inside the Pod sends the robot to its dock. There is no
-control page yet.
+and logs the codes of the commands it sees. It adds the commands from its control
+page `robot.jkandler.de` (start for the whole home, pause, continue, return to dock).
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
