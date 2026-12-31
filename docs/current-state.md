@@ -24,7 +24,7 @@ on a single fact.
 
 `site.yml` roles, in order: `base`, `debian_snapshot`, `unattended_upgrades`, `storage`,
 `nfs_accounts`, `laptop_backup`, `nextcloud_storage`, `nfs_server`,
-`monitoring`, `reboot_required`, `blocky_ipv6_relay`. `nfs_accounts` and
+`monitoring`, `reboot_required`. `nfs_accounts` and
 `nextcloud_storage` only keep host prerequisites (service accounts,
 NFS-exported directories) for workloads that run in k3s.
 
@@ -40,8 +40,7 @@ NFS-exported directories) for workloads that run in k3s.
   k3s' Prometheus, and `alloy`, which ships the host journal to k3s' Loki.
 - **Firewall**: the `FORWARD` chain's policy is `DROP`, set by
   `k3s_ingress_forward`. Rules are saved by `iptables-persistent`.
-- **systemd services**: `blocky-ipv6-relay` (`[::]:53` → Blocky in k3s),
-  NFS server, libvirt.
+- **systemd services**: NFS server, libvirt.
 - **Timers**: `backup-freshness` (feeds the backup-age alerts), `reboot-required-textfile` (every 15 min, also on the k3s VMs; feeds `RebootPending`, HI-102).
 
 ### Host shutdown order (checked 2026-10-25)
@@ -159,11 +158,11 @@ from the LAN.
 - Public IP values are never recorded in Git.
 
 LAN DNS ends at Blocky in k3s, reached via the homeserver
-(`192.168.178.100:53` over IPv4, the `blocky-ipv6-relay` over IPv6; the
-homeserver's IPv6 address is pinned via EUI-64 since 2026-09-24).
-Over IPv4, clients get the FRITZ!Box as DNS. The FRITZ!Box forwards to
-Blocky because its own upstream DNSv4 server is set to `192.168.178.100`
-by hand (the fritzbox provider has no resource for it). Its fallback to
+(`192.168.178.100:53`, IPv4 only). Clients get the FRITZ!Box as DNS, over
+IPv4 and IPv6. The FRITZ!Box forwards both to Blocky over
+IPv4 because its own upstream DNSv4 server is set to `192.168.178.100` by hand (the fritzbox provider has no resource for it). Its DNSv6 server
+stays on the provider's, and queries still go to Blocky (measured
+2026-12-31: 40 of 40 test names sent to the FRITZ!Box over IPv6). Its fallback to
 public DNS stays on by choice (decided 2026-11-29): DNS keeps working
 while Blocky is down, but the FRITZ!Box can stay on the fallback
 afterwards and bypass Blocky (it did after the 2026-11-21 outage, until

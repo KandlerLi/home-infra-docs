@@ -40,10 +40,9 @@ k3s-node-2 192.168.101.11    reachable only from the homeserver)
 
 ## LAN DNS
 
-LAN clients use the homeserver as DNS server. IPv4 queries on
-`192.168.178.100:53` are DNATed to Blocky in k3s; IPv6 queries reach the
-`blocky-ipv6-relay` service on `[::]:53`, which forwards them to Blocky over
-IPv4. The homeserver's IPv6 address is stable (EUI-64) since 2026-09-24.
+LAN clients use the FRITZ!Box as DNS server, over IPv4 and IPv6. It forwards
+to `192.168.178.100:53` over IPv4, which the homeserver DNATs to Blocky in
+k3s. Nothing on the homeserver answers DNS over IPv6.
 
 ## IPv6 safety rule
 

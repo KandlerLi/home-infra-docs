@@ -14,7 +14,7 @@ flowchart TB
         rasp["rasp 192.168.178.110<br/>[Deployment Node: Raspberry Pi]<br/>Tang, answers the homeserver only"]
 
         subgraph homeserver["homeserver 192.168.178.100<br/>[Deployment Node: Debian 13, i7-2600, 32 GiB]"]
-            systemd["systemd<br/>[Deployment Node]<br/>node_exporter, Alloy, blocky-ipv6-relay"]
+            systemd["systemd<br/>[Deployment Node]<br/>node_exporter, Alloy"]
             dnat["iptables DNAT<br/>[Infrastructure Node: k3s_ingress_forward]<br/>80, 443, 53, 25, 465, 993 to 192.168.101.10"]
             nfs["NFS server<br/>[Infrastructure Node]<br/>Single-client exports, root_squash"]
             disks[("black-hdd 916 GB live data<br/>red-hdd 1.8 TB backups<br/>[Infrastructure Node: LUKS2]")]
@@ -59,7 +59,7 @@ flowchart TB
 - Nothing on the LAN can route to `192.168.101.0/24`; inbound traffic
   enters the cluster only through the DNAT relay.
 - The homeserver itself answers LAN DNS on port 53 by forwarding it to
-  Blocky (IPv4 via DNAT, IPv6 via `blocky-ipv6-relay`).
+  Blocky (DNAT, IPv4 only).
 - Admin access from outside goes through the FRITZ!Box WireGuard VPN
   (ADR 0025), not through any forwarded port.
 
