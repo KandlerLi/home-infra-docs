@@ -20,7 +20,7 @@ flowchart LR
 
     subgraph homeserver["homeserver<br/>[Deployment Node: Debian 13, i7-2600, 32 GiB]"]
         dnat["DNAT relay<br/>[Infrastructure Node: iptables]<br/>Only way into the cluster network"]
-        hostsvc["Host services<br/>[Container: systemd]<br/>Metrics/log agents, NFS server, restic, ntfy-relay"]
+        hostsvc["Host services<br/>[Container: systemd]<br/>Metrics/log agents, NFS server, restic"]
         disks[("black-hdd: live data<br/>red-hdd: backups<br/>[Data store: ext4 on LUKS, over NFS]")]
 
         subgraph vms["k3s cluster: three libvirt VMs on a private network"]

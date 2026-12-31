@@ -89,6 +89,14 @@ observe the host without Docker, then remove Docker from the host.
 - **Prometheus retention**: 30 d that actually hold: own 8 GiB PV, 4 GiB
   size cap.
 
+## Update (2026-12-31): no relay and no runner exporter on the host
+
+- **ntfy relay**: ntfy renders JSON webhooks itself since it got message
+  templates, so Alertmanager and the platform Argo CD post to it directly.
+- **GitHub runner exporter**: it stayed on the host to report the runners
+  while the cluster is down, but Prometheus and Alertmanager run in the
+  cluster too, and no alert used it. Dropped with its dashboard.
+
 ## Consequences
 
 - No container runtime on the host after AIO's removal: one root daemon
