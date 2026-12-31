@@ -29,7 +29,7 @@ for Pod logs, including Pods that no longer exist. Retention 30 days.
 
 ```bash
 ssh julian@192.168.178.100
-docker ps --format '{{.Names}} {{.Status}}'   # Prometheus, exporters, Loki
+systemctl status prometheus-node-exporter alloy ntfy-relay
 systemctl list-timers nextcloud-restic.timer
 systemctl --failed
 systemctl list-timers backup-freshness.timer

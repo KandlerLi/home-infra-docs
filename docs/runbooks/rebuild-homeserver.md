@@ -25,7 +25,7 @@ restorable on 2026-10-26; Stalwart mail still has no backup outside the VM.
   rebuild.
 - Never recursively change ownership below `/mnt/black-hdd` or
   `/mnt/red-hdd`.
-- Make sure the HDD mount is in place before Docker or libvirt start, so an
+- Make sure the HDD mount is in place before NFS or libvirt start, so an
   empty mount point cannot hide a failed mount.
 
 ## Order

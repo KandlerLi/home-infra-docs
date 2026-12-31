@@ -59,7 +59,7 @@ Nextcloud, Paperless, Minecraft and the nightly backups.
    ```bash
    sudo mount /mnt/black-hdd
    sudo mount /mnt/red-hdd
-   sudo systemctl start nfs-server docker
+   sudo systemctl start nfs-server
    ```
 4. Run the check above, then look at the Pods. One that still reports a stale
    file handle or hangs on its files needs a restart.
@@ -83,8 +83,7 @@ sudo systemctl daemon-reload
 sudo systemctl start nfs-server
 ```
 
-Docker needs both disks as well and stays down. With `red-hdd` missing there
-are no backups. The next `site.yml` rollout writes the exports back, so roll
+With `red-hdd` missing there are no backups. The next `site.yml` rollout writes the exports back, so roll
 out only when the disk is there again.
 
 ## Tang has to be replaced

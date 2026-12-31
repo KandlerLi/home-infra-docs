@@ -15,7 +15,7 @@ on a single fact.
 | Hardware | Fujitsu ESPRIMO P900, Intel Core i7-2600 (4 cores/8 threads, since 2026-11-14, tracker #57; i5-2400 before), no GPU |
 | OS | Debian 13 (`trixie`), kernel 6.12 (checked 2026-10-11) |
 | Memory | 32 GiB (checked 2026-10-11) |
-| Packages | Debian 13.7 on the homeserver and all three k3s VMs (checked 2026-12-06). From the next `site.yml`/`k3s.yml` rollout, `trixie` and `trixie-updates` come from a pinned snapshot.debian.org timestamp (`debian_snapshot` role, first `20261120T000000Z`, bumped monthly by Renovate) and every rollout runs `apt full-upgrade` to it ([decisions](decisions.md#debian-packages-pinned-to-a-snapshot-timestamp)); `trixie-security` stays live, installed daily by unattended-upgrades, no reboots. Docker Engine 29.9.2 from Docker's apt repository, every package pinned in the `docker` role, held (checked 2026-12-06) and bumped by Renovate ([decisions](decisions.md#docker-packages-pinned-and-bumped-by-renovate)) |
+| Packages | Debian 13.7 on the homeserver and all three k3s VMs (checked 2026-12-06). From the next `site.yml`/`k3s.yml` rollout, `trixie` and `trixie-updates` come from a pinned snapshot.debian.org timestamp (`debian_snapshot` role, first `20261120T000000Z`, bumped monthly by Renovate) and every rollout runs `apt full-upgrade` to it ([decisions](decisions.md#debian-packages-pinned-to-a-snapshot-timestamp)); `trixie-security` stays live, installed daily by unattended-upgrades, no reboots. Grafana Alloy comes from Grafana's apt repository, pinned in the `monitoring` role, held and bumped by Renovate. No Docker since 2026-12-31 (ADR 0035) |
 | System disk | `/`, 231 GB, Samsung PM851 256 GB SSD, bought used (33,736 power-on hours, SMART clean, at install on 2026-10-31); also holds the k3s VM disks in `/var/lib/libvirt/k3s/` |
 | Disk encryption | Both HDDs are LUKS2 containers, opened at boot through Tang on the Raspberry Pi `rasp` (`192.168.178.110`), or by passphrase ([runbook](runbooks/encrypted-hdds.md); checked 2026-12-31) |
 | Live data | `/mnt/black-hdd`, 916 GB (Nextcloud data, torrent downloads, Paperless media) |
@@ -24,7 +24,7 @@ on a single fact.
 
 `site.yml` roles, in order: `base`, `unattended_upgrades`, `storage`,
 `authelia_backup`, `stalwart_backup`, `vaultwarden_backup`, `vikunja_backup`, `tickbook_backup`,
-`paperless_storage`, `nextcloud_storage`, `nfs_server`, `docker`,
+`paperless_storage`, `nextcloud_storage`, `nfs_server`,
 `monitoring`, `blocky_ipv6_relay`. The `*_backup`,
 `paperless_storage` and `nextcloud_storage` roles only keep host prerequisites
 (service accounts, NFS-exported directories) for workloads that run in
@@ -35,20 +35,16 @@ k3s.
 - **restic for Nextcloud's files** (`nextcloud_storage` role): systemd
   timer at 03:45 UTC as `www-data`, backing up `/mnt/black-hdd/nextcloud`
   and the database dumps into `/mnt/red-hdd/nextcloud-restic`.
-- **Monitoring agents** (Docker, `network_mode: host`): node_exporter
-  (also on `192.168.101.1:9100` for k3s' Prometheus) and Alloy, which ships the host journal to k3s' Loki. Prometheus,
-  blackbox_exporter and Loki moved to k3s (ADR 0035, home-infra#192);
-  their old data under `/var/lib/monitoring` stays for a rollback until
-  ADR 0035's last step.
-- **Docker DNS**: `daemon.json` pins `dns: [192.168.178.1]` (the
-  FRITZ!Box), so containers restored at boot never start without an
-  upstream resolver (checked 2026-10-25).
+- **No containers** since 2026-12-31: Docker, its data and the old
+  monitoring data are gone ([ADR 0035](adr/0035-monitoring-off-the-host.md)).
+- **Monitoring agents** (systemd, checked 2026-12-31):
+  `prometheus-node-exporter` from Debian, also on `192.168.101.1:9100` for
+  k3s' Prometheus, and `alloy`, which ships the host journal to k3s' Loki.
+- **Firewall**: the `FORWARD` chain's policy is `DROP`, set by
+  `k3s_ingress_forward`. Rules are saved by `iptables-persistent`.
 - **systemd services**: `blocky-ipv6-relay` (`[::]:53` → Blocky in k3s),
   `ntfy-relay` (Alertmanager → ntfy), NFS server, libvirt.
 - **Timers**: `backup-freshness` (feeds the backup-age alerts), `reboot-required-textfile` (every 15 min, also on the k3s VMs; feeds `RebootPending`, HI-102).
-- **Stopped leftovers, not deleted**: `shared-ingress`, `blocky`,
-  `blocky-postgres` (their roles are gone; the containers stay stopped as a
-  manual rollback path).
 
 ### Host shutdown order (checked 2026-10-25)
 
