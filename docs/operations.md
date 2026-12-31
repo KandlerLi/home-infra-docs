@@ -29,7 +29,7 @@ for Pod logs, including Pods that no longer exist. Retention 30 days.
 
 ```bash
 ssh julian@192.168.178.100
-systemctl status prometheus-node-exporter alloy ntfy-relay
+systemctl status prometheus-node-exporter alloy
 systemctl list-timers nextcloud-restic.timer
 systemctl --failed
 systemctl list-timers backup-freshness.timer
@@ -130,8 +130,7 @@ credentials.
 SSH back after several minutes (most of it is the VMs' shutdown), then
 ~15 minutes until the public services answer and ~13 until all CI
 runners are online: both VMs cold-start from the black HDD (measured
-2026-10-25). Nextcloud comes back with `k3s-node-1`. The "CI – GitHub runners"
-Grafana dashboard shows the runners recovering.
+2026-10-25). Nextcloud comes back with `k3s-node-1`.
 
 The `RebootPending` alert (a kernel update installed over 7 days ago,
 not yet booted) is the usual reason. One homeserver reboot clears it for

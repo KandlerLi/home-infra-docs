@@ -11,6 +11,7 @@ Grouped by where each container runs. Details per hostname and auth:
 flowchart TB
     julian["Julian / remote clients<br/>[Person]"]
     ses["AWS SES<br/>[External Software System]"]
+    ntfy["ntfy.sh<br/>[External Software System]<br/>Push notifications"]
     anthropic["Anthropic<br/>[External Software System]<br/>Claude, Remote Control relay"]
 
     subgraph k3s["k3s cluster (k3s-node-1)"]
@@ -35,7 +36,6 @@ flowchart TB
 
     subgraph host["Homeserver (Debian)"]
         agents["node_exporter, Alloy<br/>[Container: systemd]<br/>Host metrics, host journal"]
-        ntfy["ntfy-relay<br/>[Container: systemd]<br/>Alertmanager to ntfy"]
         black[("black-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Live data")]
         red[("red-hdd<br/>[Data store: ext4 on LUKS + NFS exports]<br/>Backups")]
     end
@@ -69,8 +69,8 @@ flowchart TB
     classDef container fill:#438dd5,color:#fff,stroke:#0b4884
     classDef datastore fill:#2e8b57,color:#fff,stroke:#1d5c3a
     class julian person
-    class ses,anthropic external
-    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,claude,other,aio,prometheus,agents,ntfy container
+    class ses,ntfy,anthropic external
+    class traefik,authelia,grafana,alertmanager,alloyk,blocky,stalwart,bulwark,paperless,vaultwarden,claude,other,aio,prometheus,agents container
     class blockydb,paperlessdb,loki,black,red datastore
 ```
 

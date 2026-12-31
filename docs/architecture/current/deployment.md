@@ -14,7 +14,7 @@ flowchart TB
         rasp["rasp 192.168.178.110<br/>[Deployment Node: Raspberry Pi]<br/>Tang, answers the homeserver only"]
 
         subgraph homeserver["homeserver 192.168.178.100<br/>[Deployment Node: Debian 13, i7-2600, 32 GiB]"]
-            systemd["systemd<br/>[Deployment Node]<br/>node_exporter, Alloy, ntfy-relay, blocky-ipv6-relay"]
+            systemd["systemd<br/>[Deployment Node]<br/>node_exporter, Alloy, blocky-ipv6-relay"]
             dnat["iptables DNAT<br/>[Infrastructure Node: k3s_ingress_forward]<br/>80, 443, 53, 25, 465, 993 to 192.168.101.10"]
             nfs["NFS server<br/>[Infrastructure Node]<br/>Single-client exports, root_squash"]
             disks[("black-hdd 916 GB live data<br/>red-hdd 1.8 TB backups<br/>[Infrastructure Node: LUKS2]")]

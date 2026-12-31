@@ -33,8 +33,7 @@ k3s-node-2 192.168.101.11    reachable only from the homeserver)
 - Traefik in k3s terminates TLS for every HTTP hostname. It uses the file
   provider only and has no Kubernetes API token.
 - k3s Pods reach homeserver services on `192.168.101.1` (node_exporter
-  `:9100`, the GitHub runner exporter, the ntfy relay, the NFS exports);
-  those binds are additive to the loopback ones. The host's Alloy pushes
+  `:9100`, the NFS exports); the node_exporter bind is additive to the loopback one. The host's Alloy pushes
   the journal the other way, to Loki on `192.168.101.10:3100`. Nextcloud no longer runs on the host (ADR 0033).
 - Raw-protocol ports (SMTP/IMAP to Stalwart, DNS to Blocky) are the only
   traffic that bypasses Traefik.

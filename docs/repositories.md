@@ -141,19 +141,11 @@ Backed up Open WebUI's data daily to `/mnt/red-hdd/aux-backups` from
 2026-09-16; removed with Open WebUI on 2026-11-16 (see
 [decisions](decisions.md#open-webui-and-home_agent-retired)).
 
-`ansible/inventory/group_vars/all/github_runner_repositories.yml` is
-**generated**, not hand-edited: `scripts/sync_github_runner_repositories.py`
-reads `repo-infra`'s `config.yml` and writes it from every repository entry
-with `runner: true`. Regenerate it after changing `config.yml`, review the
-diff, and commit — see [`repo-infra/docs/README.md`](https://github.com/KandlerLi/repo-infra/blob/main/docs/README.md)'s "Adding a repository with a
-self-hosted GitHub Actions runner" section.
-
 Important paths (checked 2026-11-16):
 
 ```text
 ansible/inventory/home.yml
 ansible/inventory/group_vars/all/main.yml
-ansible/inventory/group_vars/all/github_runner_repositories.yml
 scripts/sync_github_runner_repositories.py
 tests/test_sync_github_runner_repositories.py
 ansible/playbooks/site.yml
@@ -224,8 +216,8 @@ at a time, each proven live first, matching the user's explicit
   data is active silences/dedup log, not real history). **Cut over
   2026-08-31**; verified end-to-end (synthetic alert reaching both ntfy
   and SES) before Prometheus was ever switched over, avoiding any
-  double-fire window; `home-infra`'s `monitoring` role reshaped down to
-  just the ntfy relay it still runs.
+  double-fire window; `home-infra`'s `monitoring` role kept only the ntfy
+  relay, which is gone too: Alertmanager posts to ntfy directly.
 - `modules/github_runner/` — moved `home-infra`'s own self-hosted CI
   runner to k3s: real production CI for 6 repositories (`home-infra`
   itself included), so this rolled out additively (new and old runners
