@@ -8,7 +8,8 @@
   [`k3s-apps#357`](https://github.com/KandlerLi/k3s-apps/pull/357),
   [`k3s-apps#358`](https://github.com/KandlerLi/k3s-apps/pull/358); the page:
   [`k3s-apps#362`](https://github.com/KandlerLi/k3s-apps/pull/362),
-  [`k3s-apps#364`](https://github.com/KandlerLi/k3s-apps/pull/364)), with the two
+  [`k3s-apps#364`](https://github.com/KandlerLi/k3s-apps/pull/364), rooms and settings:
+  [`k3s-apps#366`](https://github.com/KandlerLi/k3s-apps/pull/366)), with the two
   amendments below.
 - Touches: public boundary (TCP routes on 443 without forward-auth)
 
@@ -141,15 +142,17 @@ with an `infoType`:
 | Clean the whole home | `21005` | `mode: smartClean`, `globalCleanTimes: 1` | JSON as text |
 | Pause, continue | `21017` | `cmd: pause` or `cmd: continue` | JSON as text |
 | Return to dock | `21012` | `cmd: start` | JSON as text |
-| Clean, tied to the previous cleaning | `26100` | `cmd: start`, `cleanid` (serial number, dash, time), `mapId: 0`, empty `mapUrl` | object |
+| Clean single rooms | `26100` | `cmd: start`, `cleanid` (serial number, dash, time), `mapId: 0`, empty `mapUrl` | object |
+| Suction power | `21022` | `cmd: quiet`, `auto`, `strong` or `max` | JSON as text |
+| Volume | `21024` | `cmd: setVolume`, `value` 0 to 10 | JSON as text |
+| Find the robot | `21020` | `ctrlCode: 3010` | JSON as text |
 | State, not a command | `21006` | `mode: sweep`, `pause`, `backcharge`, `charge` or `fullcharge` | JSON as text |
 | The app's map polling | `21011` | position and user ID | JSON as text |
 
 (Corrected the same day: the first version read `21006` as start and dock and
-`21012` as stop, from the order of the log lines.) All but the last three rows are
-proven by our own commands. `26100` is what the app sent for some of its starts; the
-one ID checked was minutes old, so it seems to belong to the previous cleaning. The
-robot refused it with a new ID (code `-3`). It isn't used here.
+`21012` as stop, from the order of the log lines.) All but the last two rows are
+proven by our own commands. The `cleanid` of `26100` is the one in the robot's current
+map, from its previous cleaning; the robot refuses a new one (code `-3`).
 Each command also carries the robot's serial number, a task ID and a user session
 ID.
 
@@ -175,8 +178,16 @@ and its refusals, because an acknowledgement proves nothing.
 
 **Result of step 3:** start, pause, continue and return to dock work from the page,
 without the vendor app. The robot acknowledged within 10 to 40 ms and reported the
-new state one to four seconds later. Start always cleans the whole home; single rooms
-stay with the vendor app.
+new state one to four seconds later. Start cleaned the whole home; single rooms
+followed on 2027-01-01.
+
+**Single rooms (2027-01-01):** the command `26100` names no rooms. The robot then asks
+the cloud for them (`/clean/record/getAreaSetting`), and for one minute after our own
+command the proxy puts the page's rooms into that answer. The robot asked within a
+second and started cleaning three seconds later. Cleanings started in the vendor app
+keep the cloud's answer. The rooms come from the robot's map report (`20002`), which it
+sends after the query that the vendor app makes when it opens. That map is a floor plan,
+so the proxy keeps it in memory only and out of the log.
 
 ## Amendment 2026-12-31: a public-looking address for the robot
 
