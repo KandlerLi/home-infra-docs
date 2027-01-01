@@ -193,10 +193,10 @@ it sees. It adds the commands from its control page `robot.jkandler.de`, called 
   proxy's own trail query made the robot drop off, see the ADR). Rooms can be renamed, divided
   and joined, no-go zones and walls edited, maps saved, put back or rebuilt.
 - **The rest:** schedules (run by the proxy), quiet hours, cleaning report, accessories, messages,
-  settings. With `k3s-apps#374` also remote control, voices, and German, French and Spanish.
+  settings, remote control, voices, and German, French and Spanish.
 
-Cleaning, rooms, zones and the trail are proven on the robot. Map changes, saved maps, quiet hours,
-switches, schedules, voices and remote control are only tested against a simulated one.
+Cleaning, rooms, zones, the trail and remote control are proven on the robot. Map changes, saved maps, quiet hours,
+switches, schedules and voices are only tested against a simulated one.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
@@ -211,7 +211,7 @@ switches, schedules, voices and remote control are only tested against a simulat
 - The command key, the push servers, the robot's serial number, schedules, past cleanings, saved maps
   and voice packages are on the volume `robot-proxy-data` (not backed up: a robot restart renews the key,
   the rest would be lost).
-- With `k3s-apps#374` the proxy may send UDP to the robot's address, for remote control. Otherwise it
+- The proxy may send UDP to the robot's address, for remote control. Otherwise it
   reaches nothing in the LAN.
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
   the two `customDNS` entries.
