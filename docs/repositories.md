@@ -405,7 +405,7 @@ terraform validate
 Repository: [`homeserver-health-check`](https://github.com/KandlerLi/homeserver-health-check)
 
 Owns Terraform for a single Route53 health check + CloudWatch alarm + SNS
-email subscription, checking `https://jkandler.de/` (the bare apex, not
+email subscription, checking `http://jkandler.de/` (the bare apex, not
 `www.jkandler.de`) every 30 seconds from AWS's global network and emailing
 `alert_email` on state change. This is deliberately the *only* piece of
 monitoring that runs in AWS — the user asked to split monitoring by cost:
@@ -413,12 +413,12 @@ most of it (host health, container health, service reachability,
 certificate/DNS expiry) is planned to run entirely on the homeserver
 itself for free, but homeserver-hosted monitoring can't alert about the
 home network itself being unreachable, so this one small, cheap
-(~$0.50-1/month), externally-placed check covers exactly that gap. The
+(~$0.75/month), externally-placed check covers exactly that gap. The
 bare apex is checked rather than `www.jkandler.de` specifically because
 `www` is CloudFront/S3 (AWS-hosted, independent of the home network) —
 checking it would test AWS's own reachability, not the homeserver's.
 `jkandler.de` bare is the DynDNS-managed record pointing at the home IP;
-getting any response from it (even Traefik's redirect to `www`) confirms
+getting any response from it (even Traefik's redirect to HTTPS) confirms
 the home network, DynDNS record, and Traefik are working end-to-end.
 
 Same public-repo pattern as `aws-budget`: `alert_email` has no committed
