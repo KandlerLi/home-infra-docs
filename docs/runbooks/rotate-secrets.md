@@ -17,6 +17,12 @@ still describes SOPS and pre-consolidation `shared_ingress_agent_auth_*`/
 `shared_ingress_deluge_auth_*` variable names, both gone; see
 the private task list.)
 
+**Groups in Parameter Store** ([ADR 0044](../adr/0044-secrets-in-ssm-parameter-store.md), today only Bulwark)
+work differently: one parameter per value, written directly, with no JSON to
+merge. See [`secrets-manager`'s docs](https://github.com/KandlerLi/secrets-manager/blob/main/docs/README.md),
+"Parameter Store", and the group's own runbook there. Everything below is for
+groups still in Secrets Manager.
+
 ## The generic edit, for reference
 
 Every rotation below is a variation on this: read the group's current

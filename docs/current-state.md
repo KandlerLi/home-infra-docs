@@ -394,7 +394,10 @@ from outside, and [`aws-budget`](https://github.com/KandlerLi/aws-budget) alerts
   per repo, all defined in [`repo-infra`](https://github.com/KandlerLi/repo-infra) (local apply only, ADR
   0010). All Terraform state is in the shared S3 bucket from
   [`terraform-state`](https://github.com/KandlerLi/terraform-state).
-- Secrets live in AWS Secrets Manager containers defined by
+- Bulwark's two secrets live in SSM Parameter Store, the pilot of
+  [ADR 0044](adr/0044-secrets-in-ssm-parameter-store.md) (live 2027-01-01).
+  `secrets-manager` is applied locally only since then.
+- All other secrets live in AWS Secrets Manager containers defined by
   [`secrets-manager`](https://github.com/KandlerLi/secrets-manager); values are seeded by hand and rotated per its
   `rotation-schedule.md`.
 - GitHub repository settings, branch protection, Actions permissions and
