@@ -195,8 +195,9 @@ it sees. It adds the commands from its control page `robot.jkandler.de`, called 
 - **The rest:** schedules (run by the proxy), quiet hours, cleaning report, accessories, messages,
   settings, remote control, voices, and German, French and Spanish.
 
-Cleaning, rooms, zones, the trail and remote control are proven on the robot. Map changes, saved maps, quiet hours,
-switches, schedules and voices are only tested against a simulated one.
+Cleaning, rooms, zones, the trail, remote control and switching voices are proven on the robot. Map changes, saved
+maps, quiet hours, switches, schedules and our own voice (the vendor's German one with another "find robot"
+announcement, built by the proxy) are only tested against a simulated one.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
@@ -212,7 +213,8 @@ switches, schedules and voices are only tested against a simulated one.
   and voice packages are on the volume `robot-proxy-data` (not backed up: a robot restart renews the key,
   the rest would be lost).
 - The proxy may send UDP to the robot's address, for remote control. Otherwise it
-  reaches nothing in the LAN.
+  reaches nothing in the LAN. On the internet it reaches public DNS and ports 443 and 80; 80 is
+  for the vendor's voice packages, which are only served over plain HTTP and checked by checksum.
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
   the two `customDNS` entries.
 - Known problem: from a laptop on the 5 GHz WLAN, connections to `203.0.113.10`

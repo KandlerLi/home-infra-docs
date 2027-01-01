@@ -85,7 +85,8 @@ flowchart LR
   status) behind forward-auth, with its own Authelia group `robot`
   ([ADR 0042](0042-per-app-access-groups-in-authelia.md)). No other control port.
 - **Network policy:** ingress only from Traefik; egress only public DNS
-  and public port 443.
+  and public port 443. Since 2027-01-01 also public port 80: the vendor serves voice
+  packages only over plain HTTP, and the proxy checks their checksum.
 
 ## Threat review
 
