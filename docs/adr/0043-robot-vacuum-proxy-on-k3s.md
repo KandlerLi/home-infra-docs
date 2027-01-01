@@ -297,6 +297,13 @@ our robot yet:
 | Drive | UDP, five times a second: `21020` with `ctrlCode: 3013`, `speedV` (up to 0.3 m/s forward, 0.15 back) and `speedW` (turning, up to 1.49). The robot answers with its position. |
 | Leave | UDP: speed zero, then `ctrlCode: 4000` three times. Without it the robot stays in remote mode and ignores other commands. |
 
+**Measured on 2027-01-01:** the robot enters the mode (`rfctrl`) about three seconds after
+the command and names UDP port 8790 every time so far. It answers each packet, but from
+another port, so the homeserver's NAT drops the answers. Instead of a way from the LAN into
+the cluster, the proxy uses the robot's usual reports, which hold the mode and the position
+every two to three seconds
+([`k3s-apps#376`](https://github.com/KandlerLi/k3s-apps/pull/376)).
+
 The same model is said not to support remote control through the cloud (`21037`), which
 would have needed no new path.
 
