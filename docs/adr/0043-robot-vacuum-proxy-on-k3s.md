@@ -272,3 +272,90 @@ the app's traffic, so whether the app itself went through it is not shown.
 **New dependency:** if the robot stops trusting Let's Encrypt's chain or
 starts checking the name, it stays offline after its next restart until the
 DNS entries are removed.
+
+## Amendment 2027-01-01: remote control over the home network
+
+- Status: Proposed
+- Deployment status: not built
+- Touches: network policy of `robot-proxy` (first rule that lets it into the LAN)
+
+**Goal:** drive the robot by hand from the control page, as the vendor app can.
+
+**Why the existing channel is not enough:** the push channel only opens the remote mode
+(`21026`, empty `data`). The robot answers on the cloud's API with a UDP address of its
+own and expects the driving commands there. These facts come from a public project for the
+same model ([`twttr/360-cloud`](https://github.com/twttr/360-cloud)); none is proven on
+our robot yet:
+
+| Step | What is sent |
+| --- | --- |
+| Open | `21026` on the push channel; before that, `21012` `cmd: stop` on the dock or pause during a cleaning |
+| Drive | UDP, five times a second: `21020` with `ctrlCode: 3013`, `speedV` (up to 0.3 m/s forward, 0.15 back) and `speedW` (turning, up to 1.49). The robot answers with its position. |
+| Leave | UDP: speed zero, then `ctrlCode: 4000` three times. Without it the robot stays in remote mode and ignores other commands. |
+
+The same model is said not to support remote control through the cloud (`21037`), which
+would have needed no new path.
+
+### Decision
+
+- **Network:** one more egress rule for `robot-proxy`: UDP to the robot's fixed address
+  `192.168.178.24/32`, nothing else in the LAN. No new ingress, no forwarded port, no
+  change on the homeserver expected: the VM network already leaves through its NAT, and
+  the robot sees the homeserver's address.
+- **Port:** the robot names it. All UDP ports to that one address at first; the rule gets
+  the single port if step 1 shows that it never changes.
+- **Target:** the proxy sends only to the robot's address, which is fixed in its
+  configuration. It refuses an answer that names another address or another protocol.
+- **Page:** a pad in the toolbox, pressed and held. It works through the existing page:
+  behind Authelia, group `robot`, same-origin check. One session at a time.
+- **Own code**, written from the protocol: the project has no license.
+
+### Stopping
+
+The robot must never keep driving because something failed.
+
+| Case | What stops it |
+| --- | --- |
+| Finger lifted, page hidden or closed | the page sends a stop |
+| Phone loses its connection | the page repeats a held direction every 0.7 s; the proxy sets the speed to zero after 1.5 s without one |
+| A late request arrives after the stop | requests are numbered; older ones are ignored |
+| Nobody drives for one minute | the proxy leaves the remote mode |
+| The proxy is replaced | on shutdown it sends speed zero and leaves the remote mode |
+| The proxy, the node or the WLAN fails at once | only the robot itself can stop. **Not known whether it does**, so step 2 tests it before the page gets the pad. |
+
+The speed is limited to 0.2 m/s, so the robot drives at most about 30 cm after the phone
+is gone. The repeat interval also fits the page's request limit at Traefik (120 a minute).
+
+### Threat review
+
+| Threat | Bound |
+| --- | --- |
+| A compromised proxy reaches into the home network | Only UDP to the robot. No other LAN device, no TCP. |
+| Someone else drives the robot | Through the page only behind Authelia. The UDP channel itself has neither encryption nor login, so while the remote mode is open, a LAN device could send to it. Accepted: this is the same with the vendor app. |
+| Driving from outside the home, without seeing the robot | Possible for the group `robot`, like starting a cleaning. Accepted; the map shows its position. |
+| It falls down stairs or crosses a no-go zone | Not known whether the robot keeps its own protection in this mode. Until step 2 shows it, drive only away from stairs. |
+| It stays in the remote mode | Restart it on the page or by its button. |
+
+### Options
+
+- **Do nothing:** the vendor app still has remote control. The safest choice if the gain
+  is not worth a path into the LAN.
+- **`hostNetwork` or a helper on the homeserver:** both give more access than one rule.
+- **A WebSocket instead of repeated requests:** smoother, but a second kind of traffic in
+  the addon. Only if the pad turns out to be too slow.
+
+### Rollout
+
+Each step is its own PR, and the robot stands on free floor with someone next to it.
+
+1. **Open and leave.** The egress rule and a button that opens the remote mode, sends only
+   speed zero and leaves it again. Nothing moves. Proves the network path, shows the port,
+   and that the robot obeys normal commands afterwards. Opened several times, also after a
+   restart, to see whether the port changes.
+2. **One short move.** A button that drives 0.1 m/s for one second, and once without the
+   stop at the end. Proves that the robot stops by itself when the packets end. **If it
+   does not, the project ends here**, and the rule is removed again. Also tries a no-go
+   zone and the bumper.
+3. **The pad,** and the rule narrowed to one port if step 1 allows it.
+
+Rollback at any point: remove the egress rule and the buttons.
