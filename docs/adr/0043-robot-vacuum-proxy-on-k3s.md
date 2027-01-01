@@ -279,8 +279,10 @@ DNS entries are removed.
 
 - Status: Accepted (2027-01-01)
 - Deployment status: built in
-  [`k3s-apps#374`](https://github.com/KandlerLi/k3s-apps/pull/374), nothing proven on the
-  robot yet
+  [`k3s-apps#374`](https://github.com/KandlerLi/k3s-apps/pull/374), works on the robot since
+  2027-01-01. Without packets it stops by itself (18 cm in the test of step 2). Open: the
+  egress rule still allows all UDP ports, and whether the robot notices stairs and no-go
+  zones in this mode is unknown.
 - Touches: network policy of `robot-proxy` (first rule that lets it into the LAN)
 
 **Goal:** drive the robot by hand from the control page, as the vendor app can.
