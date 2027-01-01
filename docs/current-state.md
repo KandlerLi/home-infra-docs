@@ -185,11 +185,18 @@ Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 `robot-proxy` on k3s. It relays everything, changes only the push-server lookup
-and the room list of cleanings started on its page, and logs the codes of the commands it sees. It adds the commands from its control
-page `robot.jkandler.de` (clean the whole home or single
-rooms picked on a map, pause, continue, return to dock, suction power, volume, find the robot).
-The page's map shows rooms, walls and no-go zones. It shows a trail only while the vendor
-app asks for one: the proxy's own trail query made the robot drop off (see the ADR).
+and the room list of cleanings and room changes made on its page, and logs the codes of the commands
+it sees. It adds the commands from its control page `robot.jkandler.de`, called Kehoo:
+
+- **Cleaning:** whole home, rooms, zones or a spot, suction, pause, continue, dock.
+- **Map:** rooms, walls, no-go zones and the trail, drawn from the robot's reported positions (the
+  proxy's own trail query made the robot drop off, see the ADR). Rooms can be renamed, divided
+  and joined, no-go zones and walls edited, maps saved, put back or rebuilt.
+- **The rest:** schedules (run by the proxy), quiet hours, cleaning report, accessories, messages,
+  settings. With `k3s-apps#374` also remote control, voices, and German, French and Spanish.
+
+Cleaning, rooms, zones and the trail are proven on the robot. Map changes, saved maps, quiet hours,
+switches, schedules, voices and remote control are only tested against a simulated one.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
@@ -201,8 +208,11 @@ app asks for one: the proxy's own trail query made the robot drop off (see the A
 - The push channel, which carries the commands, is plain TCP on 443. The lookup
   answer sends the robot to `203.0.113.10`, Traefik passes the channel on, and the
   proxy connects to the vendor's server.
-- The command key, the push servers and the robot's serial number are on the volume `robot-proxy-data`
-  (not backed up: a robot restart renews the key).
+- The command key, the push servers, the robot's serial number, schedules, past cleanings, saved maps
+  and voice packages are on the volume `robot-proxy-data` (not backed up: a robot restart renews the key,
+  the rest would be lost).
+- With `k3s-apps#374` the proxy may send UDP to the robot's address, for remote control. Otherwise it
+  reaches nothing in the LAN.
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
   the two `customDNS` entries.
 - Known problem: from a laptop on the 5 GHz WLAN, connections to `203.0.113.10`

@@ -187,7 +187,9 @@ command the proxy puts the page's rooms into that answer. The robot asked within
 second and started cleaning three seconds later. Cleanings started in the vendor app
 keep the cloud's answer. The rooms come from the robot's map report (`20002`), which it
 sends after the query that the vendor app makes when it opens. That map is a floor plan,
-so the proxy keeps it in memory only and out of the log.
+so the proxy keeps it out of the log. It was in memory only until
+[`k3s-apps#373`](https://github.com/KandlerLi/k3s-apps/pull/373); since then the last five
+maps that someone saved on the page are on the proxy's volume.
 
 **Walls, and no trail query (2027-01-01):** the same report holds the walls as a grid of
 5 cm cells in one LZ4 block (`0` wall, `127` outside), which the page draws since
@@ -275,8 +277,10 @@ DNS entries are removed.
 
 ## Amendment 2027-01-01: remote control over the home network
 
-- Status: Proposed
-- Deployment status: not built
+- Status: Accepted (2027-01-01)
+- Deployment status: built in
+  [`k3s-apps#374`](https://github.com/KandlerLi/k3s-apps/pull/374), nothing proven on the
+  robot yet
 - Touches: network policy of `robot-proxy` (first rule that lets it into the LAN)
 
 **Goal:** drive the robot by hand from the control page, as the vendor app can.
@@ -346,7 +350,9 @@ is gone. The repeat interval also fits the page's request limit at Traefik (120 
 
 ### Rollout
 
-Each step is its own PR, and the robot stands on free floor with someone next to it.
+The three steps are in one PR, not in three as first planned. Instead the proxy locks
+them: step 2 opens only after step 1 has passed on the robot, and the pad only after
+step 2. The robot stands on free floor with someone next to it.
 
 1. **Open and leave.** The egress rule and a button that opens the remote mode, sends only
    speed zero and leaves it again. Nothing moves. Proves the network path, shows the port,
