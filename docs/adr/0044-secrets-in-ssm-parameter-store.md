@@ -1,11 +1,11 @@
 # ADR 0044: Secret values move from Secrets Manager to SSM Parameter Store
 
-- Status: Proposed
+- Status: Accepted (2027-01-01)
 - Date: 2027-01-01
 - Deployment status: not started
 - Touches: where secret values live (security invariant), IAM grants of every
   identity that reads them
-- Would amend: ADR 0030 and ADR 0032 (the store they name)
+- Amends: ADR 0030 and ADR 0032 (the store they name)
 
 ## Context
 
