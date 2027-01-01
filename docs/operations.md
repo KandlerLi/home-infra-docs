@@ -88,7 +88,8 @@ with a public resolver afterwards.
 
 ## Secrets
 
-Values live in AWS Secrets Manager, one secret per group holding several
+Bulwark's values are in SSM Parameter Store, one parameter per value (ADR 0044).
+All others live in AWS Secrets Manager, one secret per group holding several
 keys as JSON. Change a value by merging into the existing JSON from a
 silent prompt, never by overwriting the whole secret or passing the value
 as a command-line argument. Commands and rotation steps:

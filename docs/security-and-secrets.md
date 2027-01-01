@@ -4,7 +4,7 @@
 
 **Rewritten 2026-09-16: this section previously described SOPS, which
 was fully retired 2026-09-09.** Every secret in this workspace now
-lives in AWS Secrets Manager, managed by a dedicated repository
+lives in AWS Secrets Manager (Bulwark's already in SSM Parameter Store, ADR 0044), managed by a dedicated repository
 ([`secrets-manager`](https://github.com/KandlerLi/secrets-manager)) whose own Terraform creates only the secret
 *containers* — never a value. Each container is a self-contained
 module directory (`secrets/<repo>/<service>/`, its own `main.tf` plus

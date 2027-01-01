@@ -2,7 +2,12 @@
 
 - Status: Accepted (2027-01-01)
 - Date: 2027-01-01
-- Deployment status: not started
+- Deployment status: test passed and Bulwark pilot live since 2027-01-01
+  ([`terraform-state#54`](https://github.com/KandlerLi/terraform-state/pull/54),
+  [`secrets-manager#113`](https://github.com/KandlerLi/secrets-manager/pull/113),
+  [`k3s-bootstrap#150`](https://github.com/KandlerLi/k3s-bootstrap/pull/150),
+  [`k3s-apps#384`](https://github.com/KandlerLi/k3s-apps/pull/384)); the other
+  groups are still in Secrets Manager
 - Touches: where secret values live (security invariant), IAM grants of every
   identity that reads them
 - Amends: ADR 0030 and ADR 0032 (the store they name)
