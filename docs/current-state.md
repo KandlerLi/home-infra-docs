@@ -185,8 +185,9 @@ Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 `robot-proxy` on k3s. It relays everything, changes only the push-server lookup
-and logs the codes of the commands it sees. It adds the commands from its control
-page `robot.jkandler.de` (start for the whole home, pause, continue, return to dock).
+and the room list of cleanings started on its page, and logs the codes of the commands it sees. It adds the commands from its control
+page `robot.jkandler.de` (clean the whole home or single
+rooms picked on a map, pause, continue, return to dock, suction power, volume, find the robot).
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
