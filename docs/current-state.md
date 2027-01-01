@@ -197,7 +197,9 @@ it sees. It adds the commands from its control page `robot.jkandler.de`, called 
 
 Cleaning, rooms, zones, the trail, remote control, switching voices and our own voice are proven on the robot. Map
 changes, saved maps, quiet hours, switches and schedules are only tested against a simulated one. Our own voice,
-"Baozi", talks like a cat: the vendor's German package, in which the proxy replaces 90 of 150 announcements. The robot
+"Baozi", talks like a cat: the vendor's German package, in which the proxy replaces 89 of 150 announcements.
+More voices are uploaded on the page (up to five, 8 MiB each, behind Authelia) and stay on the proxy's volume, without
+a backup; the first one, a recorded voice with 148 announcements, runs on the robot since 2027-01-01. The robot
 downloads it from the proxy over plain HTTP; over HTTPS it gave up, so putting back a saved map may fail the same way.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
