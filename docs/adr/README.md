@@ -53,3 +53,4 @@ Architecture decisions use short Markdown records with one of these states:
 | [0041](0041-claude-pass-store-on-the-laptop.md) | Accepted | A separate password store for Claude Code's tokens on the laptop |
 | [0042](0042-per-app-access-groups-in-authelia.md) | Accepted (personal-groups amendment Accepted) | Per-app access groups in Authelia, and a home page filtered by them |
 | [0043](0043-robot-vacuum-proxy-on-k3s.md) | Accepted (address and certificate amendments Accepted, remote control amendment Proposed) | Local control of the robot vacuum through a proxy on k3s |
+| [0044](0044-secrets-in-ssm-parameter-store.md) | Proposed | Secret values move from Secrets Manager to SSM Parameter Store |
