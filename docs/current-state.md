@@ -188,6 +188,8 @@ Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 and the room list of cleanings started on its page, and logs the codes of the commands it sees. It adds the commands from its control
 page `robot.jkandler.de` (clean the whole home or single
 rooms picked on a map, pause, continue, return to dock, suction power, volume, find the robot).
+The page's map shows rooms, walls and no-go zones. It shows a trail only while the vendor
+app asks for one: the proxy's own trail query made the robot drop off (see the ADR).
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends

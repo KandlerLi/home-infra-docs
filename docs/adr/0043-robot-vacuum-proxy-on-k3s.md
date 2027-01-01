@@ -189,6 +189,17 @@ keep the cloud's answer. The rooms come from the robot's map report (`20002`), w
 sends after the query that the vendor app makes when it opens. That map is a floor plan,
 so the proxy keeps it in memory only and out of the log.
 
+**Walls, and no trail query (2027-01-01):** the same report holds the walls as a grid of
+5 cm cells in one LZ4 block (`0` wall, `127` outside), which the page draws since
+[`k3s-apps#367`](https://github.com/KandlerLi/k3s-apps/pull/367). That change also asked
+the robot for its trail (`21011`) every few seconds. **The robot then dropped off five
+times in four minutes** while the page was open, each time registering again with a new
+key, as after a restart.
+[`k3s-apps#368`](https://github.com/KandlerLi/k3s-apps/pull/368) removed the query, and
+the drops stopped. The vendor app sends the same query with its own 32-character user ID;
+ours was `"0"`. Whether that is the reason is not known. A new kind of query is therefore
+first tried once on its own, never straight in the page's polling.
+
 ## Amendment 2026-12-31: a public-looking address for the robot
 
 - Status: Accepted
