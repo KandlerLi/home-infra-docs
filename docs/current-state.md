@@ -185,7 +185,7 @@ Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
 `robot-proxy` on k3s. It relays everything, changes only the push-server lookup
-and logs the codes of the commands it sees. It adds the commands from its control
+and the room list of cleanings started on its page, and logs the codes of the commands it sees. It adds the commands from its control
 page `robot.jkandler.de` (clean the whole home or single
 rooms picked on a map, pause, continue, return to dock, suction power, volume, find the robot).
 
