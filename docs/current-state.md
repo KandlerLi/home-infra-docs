@@ -195,9 +195,10 @@ it sees. It adds the commands from its control page `robot.jkandler.de`, called 
 - **The rest:** schedules (run by the proxy), quiet hours, cleaning report, accessories, messages,
   settings, remote control, voices, and German, French and Spanish.
 
-Cleaning, rooms, zones, the trail, remote control and switching voices are proven on the robot. Map changes, saved
-maps, quiet hours, switches, schedules and our own voice (the vendor's German one with another "find robot"
-announcement, built by the proxy) are only tested against a simulated one.
+Cleaning, rooms, zones, the trail, remote control, switching voices and our own voice are proven on the robot. Map
+changes, saved maps, quiet hours, switches and schedules are only tested against a simulated one. Our own voice,
+"Baozi", talks like a cat: the vendor's German package, in which the proxy replaces 90 of 150 announcements. The robot
+downloads it from the proxy over plain HTTP; over HTTPS it gave up, so putting back a saved map may fail the same way.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
