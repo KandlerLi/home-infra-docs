@@ -25,6 +25,8 @@ first and left to block merges on unfixed findings.
   its own SNS topic (`aws_kms_key.alerts`, `main.tf`) -- the shared
   workspace KMS key lives in `eu-central-1` and can't be used
   cross-region for an SNS topic that has to live in `us-east-1`.
+  Since January 2027 the topic is unencrypted and the finding is
+  suppressed, to save the key's cost (see that repo's `docs/README.md`).
 - `ses-relay`: the SMTP user's own IAM policy moved from being attached
   directly to the IAM user to an `aws_iam_group`/`aws_iam_group_policy`
   pair instead (`main.tf`).
