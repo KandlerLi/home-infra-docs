@@ -297,7 +297,7 @@ login only) use dynamic local-path claims.
   tools; a managed hook enforces tools and paths in every permission mode.
   `.obsidian/`, `.claude/`, `.claudian/`, `.trash/` and `CLAUDE.md` files
   are never synced. The Claude account login lies on a PVC and ends about
-  every four weeks (current one 2027-01-01); renewal in k3s-apps'
+  every four weeks (current one 2027-01-29); renewal in k3s-apps'
   `argocd/claude-code/README.md`. A CronJob (Sundays 19:00) writes a weekly
   review into `00-inbox/claude/`, its only writable directory, with an
   inference-only token. This is the only AI agent: Open WebUI and `home_agent` were retired on
