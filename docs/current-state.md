@@ -195,12 +195,11 @@ it sees. It adds the commands from its control page `robot.jkandler.de`, called 
 - **The rest:** schedules (run by the proxy), quiet hours, cleaning report, accessories, messages,
   settings, remote control, voices, and German, French and Spanish.
 
-Cleaning, rooms, zones, the trail, remote control, switching voices and our own voice are proven on the robot. Map
-changes, saved maps, quiet hours, switches and schedules are only tested against a simulated one. Our own voice,
+All of it works on the robot, confirmed by hand on 2027-01-02. Our own voice,
 "Baozi", talks like a cat: the vendor's German package, in which the proxy replaces 89 of 150 announcements.
 More voices are uploaded on the page (up to five, 8 MiB each, behind Authelia) and stay on the proxy's volume, without
 a backup; the first one, a recorded voice with 148 announcements, runs on the robot since 2027-01-01. The robot
-downloads it from the proxy over plain HTTP; over HTTPS it gave up, so putting back a saved map may fail the same way.
+downloads it from the proxy over plain HTTP; over HTTPS it gave up.
 
 - Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
   documentation address. A static route in the FRITZ!Box (set by hand) sends
@@ -215,7 +214,7 @@ downloads it from the proxy over plain HTTP; over HTTPS it gave up, so putting b
 - The command key, the push servers, the robot's serial number, schedules, past cleanings, saved maps
   and voice packages are on the volume `robot-proxy-data` (not backed up: a robot restart renews the key,
   the rest would be lost).
-- The proxy may send UDP to the robot's address, for remote control. Otherwise it
+- The proxy may send to UDP port 8790 of the robot's address, for remote control. Otherwise it
   reaches nothing in the LAN. On the internet it reaches public DNS and ports 443 and 80; 80 is
   for the vendor's voice packages, which are only served over plain HTTP and checked by checksum.
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
