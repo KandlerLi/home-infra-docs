@@ -142,6 +142,7 @@ forward-auth sets for backends that treat both spellings alike.
 | `tasks.jkandler.de` (rest) | Vikunja web UI | forward-auth for `group:tasks`, then Vikunja's own OIDC login |
 | `tickbook.jkandler.de/mcp`, `/oauth/register`, `/oauth/token`, `/.well-known/oauth-*` | tickbook's MCP server for AI clients and the OAuth endpoints they get tokens from (ADR 0040) | none (reviewed exception); tickbook's own scoped tokens only, `Remote-User` ignored; tokens only for a code a user approved on `/oauth/authorize`, which stays behind forward-auth |
 | `robot.jkandler.de` | robot vacuum's control page, served by `robot-proxy` (ADR 0043) | forward-auth for `group:robot` |
+| `robot.jkandler.de/icon.png` | the page's home-screen icon (ADR 0043) | none (reviewed exception): a fixed public image |
 | `tickbook.jkandler.de` (rest) | tickbook household book | forward-auth for `group:tickbook`; the app takes the user from the `Remote-User` header |
 
 LAN only, not public: `argo-platform.jkandler.de`, the platform Argo CD

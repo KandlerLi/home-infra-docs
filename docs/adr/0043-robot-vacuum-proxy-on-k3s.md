@@ -11,7 +11,7 @@
   [`k3s-apps#364`](https://github.com/KandlerLi/k3s-apps/pull/364), rooms and settings:
   [`k3s-apps#366`](https://github.com/KandlerLi/k3s-apps/pull/366)), with the two
   amendments below.
-- Touches: public boundary (TCP routes on 443 without forward-auth)
+- Touches: public boundary (TCP routes on 443 without forward-auth; `/icon.png` of the page, amendment 2027-01-02)
 
 ## Context
 
@@ -376,3 +376,23 @@ step 2. The robot stands on free floor with someone next to it.
 3. **The pad,** and the rule narrowed to one port if step 1 allows it.
 
 Rollback at any point: remove the egress rule and the buttons.
+
+## Amendment 2027-01-02: the page's icon without a login
+
+- Touches: public boundary (a route with `forward_auth: false`)
+
+Until now the page linked its icon on GitHub, because iOS may load a home-screen icon without the
+session. Since the proxy runs the image of [`KandlerLi/kehoo`](https://github.com/KandlerLi/kehoo),
+the icon comes from the page's own host, where Authelia would answer with a redirect to the login.
+
+**Decision:** Traefik routes exactly `robot.jkandler.de/icon.png` without forward-auth, with its own
+rate limit. Everything else on that host stays behind Authelia.
+
+**What it exposes:** a fixed image that is public in the Kehoo repository anyway, nothing about the
+home or the robot. Requests without a login now reach the proxy's page port, but only with this
+one path; the addon answers it from a file and forwards nothing.
+
+**Option not taken:** linking the icon on GitHub again. It needs no exception, but makes every page
+view of this and any other Kehoo installation depend on a third party.
+
+Rollback: remove the route `robot-icon` in `k3s-apps`' `argocd/ingress/values.yaml`.
