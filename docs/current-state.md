@@ -184,7 +184,8 @@ Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
 ### Robot vacuum proxy (ADR 0043)
 
 Live since 2026-12-31. The robot vacuum's cloud traffic passes through
-`robot-proxy` on k3s. It relays everything, changes only the push-server lookup
+`robot-proxy` on k3s, which runs the image of [`KandlerLi/kehoo`](https://github.com/KandlerLi/kehoo)
+since 2027-01-02 (before: a script in `k3s-apps`). It relays everything, changes only the push-server lookup
 and the room list of cleanings and room changes made on its page, and logs the codes of the commands
 it sees. It adds the commands from its control page `robot.jkandler.de`, called Kehoo:
 
