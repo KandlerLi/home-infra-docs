@@ -176,7 +176,7 @@ is re-saving the DNSv4 setting (not confirmed to help: in 2026-11 it
 switched back without a recorded re-save; after the homeserver reboot on
 2026-12-31 it did so by itself within 35 minutes).
 Blocky's `customDNS` answers `argo-platform.jkandler.de` (LAN only) and the
-robot vacuum's two cloud names (next section).
+robot vacuum's three cloud names (next section).
 The FRITZ!Box's DNS rebind protection has a host exception for `argo-platform.jkandler.de`
 (set by hand on 2026-11-28; the fritzbox provider has no resource for it).
 Without it the FRITZ!Box answers NXDOMAIN to clients that use it as DNS.
@@ -201,8 +201,8 @@ More voices are uploaded on the page (up to five, 8 MiB each, behind Authelia) a
 a backup; the first one, a recorded voice with 148 announcements, runs on the robot since 2027-01-01. The robot
 downloads it from the proxy over plain HTTP; over HTTPS it gave up.
 
-- Blocky maps `q.smart.360.cn` and `mdm.openapi.360.cn` to `203.0.113.10`, a
-  documentation address. A static route in the FRITZ!Box (set by hand) sends
+- Blocky maps `q.smart.360.cn`, `mdm.openapi.360.cn` and `upload.smart.360.cn` (map backups) to
+  `203.0.113.10`, a documentation address. A static route in the FRITZ!Box (set by hand) sends
   `203.0.113.0/24` to the homeserver, and `k3s_ingress_forward` DNATs its TCP
   443 to Traefik.
 - Traefik's TCP routes admit only LAN clients. The robot (fixed IP
@@ -217,8 +217,10 @@ downloads it from the proxy over plain HTTP; over HTTPS it gave up.
 - The proxy may send to UDP port 8790 of the robot's address, for remote control. Otherwise it
   reaches nothing in the LAN. On the internet it reaches public DNS and ports 443 and 80; 80 is
   for the vendor's voice packages, which are only served over plain HTTP and checked by checksum.
+- Blocky blocks `log3.jia.360.cn`, where the robot uploads its own logs (command key, session,
+  movements), and `ota3.jia.360.cn`, probably its firmware updates.
 - While Traefik or the proxy is down, the robot is offline. Rollback: remove
-  the two `customDNS` entries.
+  the three `customDNS` entries.
 - Known problem: from a laptop on the 5 GHz WLAN, connections to `203.0.113.10`
   hang, cause unknown. The homeserver's answers must not be sent back through
   the FRITZ!Box: that took the robot offline (see the ADR).
